@@ -1,17 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600" role="img" aria-labelledby="title desc">
-<title id="title">FearlessBoost — Safe. Transparent. In Control.</title>
-<desc id="desc">Dark navy technology banner with a cyan shield and F emblem, PC hardware silhouettes, and the FearlessBoost wordmark.</desc>
-<defs>
- <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#b9f5ff"/><stop offset=".55" stop-color="#27d9ff"/><stop offset="1" stop-color="#0878db"/></linearGradient>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07101d"/><stop offset="1" stop-color="#02060d"/></linearGradient>
- <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#0b3150" stroke-width="1" opacity=".55"/></pattern>
- <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="1600" height="600" fill="url(#bg)"/><rect width="1600" height="600" fill="url(#grid)"/>
-<g fill="none" stroke="#07558a" stroke-width="3" opacity=".55"><path d="M0 100H300L360 40H600M1600 120H1320L1260 60H1050M0 500H260L320 560H520M1600 480H1370L1300 540H1100"/></g>
-<g opacity=".16" fill="#0c2943" stroke="#087bb8" stroke-width="3"><rect x="70" y="185" width="260" height="230" rx="18"/><circle cx="200" cy="300" r="80" fill="none"/><circle cx="200" cy="300" r="60" fill="none"/><rect x="1270" y="205" width="250" height="180" rx="12"/></g>
-<g filter="url(#glow)" transform="translate(800 205)"><path d="M0 -115L112 -58V42L0 125L-112 42V-58Z" fill="#061522" stroke="url(#cyan)" stroke-width="9"/><path d="M-52 -57H62L36 -25H-15V8H45L17 40H-52Z" fill="url(#cyan)"/></g>
-<text x="800" y="420" fill="#f4f8ff" font-family="Arial,Helvetica,sans-serif" font-size="92" font-weight="700" text-anchor="middle" letter-spacing="-3">Fearless<tspan fill="#22cfff">Boost</tspan></text>
-<path d="M300 462H500M1100 462H1300" stroke="#13caff" stroke-width="3"/>
-<text x="800" y="475" fill="#dceaf5" font-family="Arial,Helvetica,sans-serif" font-size="25" text-anchor="middle" letter-spacing="8">SAFE. TRANSPARENT. IN CONTROL.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
+<title id="title">FearlessBoost — PC performance, under your control</title><desc id="desc">Premium dark graphite and midnight navy technology banner with a cyan shield monogram, refined typography, and a subtle circuit grid.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08111f"/><stop offset=".55" stop-color="#0b1728"/><stop offset="1" stop-color="#030812"/></linearGradient><linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d2fbff"/><stop offset=".48" stop-color="#38dcff"/><stop offset="1" stop-color="#1677df"/></linearGradient><radialGradient id="halo"><stop stop-color="#087fbb" stop-opacity=".28"/><stop offset="1" stop-color="#087fbb" stop-opacity="0"/></radialGradient><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#24425d" stroke-width="1" opacity=".24"/></pattern><filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1600" height="620" fill="url(#bg)"/><rect width="1600" height="620" fill="url(#grid)"/><ellipse cx="800" cy="245" rx="520" ry="330" fill="url(#halo)"/>
+<g fill="none" stroke="#1c739f" stroke-width="2" opacity=".3"><path d="M0 125h260l76 76h180M1600 140h-260l-76 76h-180M0 500h300l60-60h160M1600 485h-300l-60-60h-160"/></g>
+<g transform="translate(800 190)" filter="url(#glow)"><path d="M0 -112 106 -58v100L0 123-106 42V-58Z" fill="#081a2a" stroke="url(#cyan)" stroke-width="7"/><path d="M-48 -54H58L30 -20h-48v30h58L9 44h-27v44h-30Z" fill="url(#cyan)"/></g>
+<text x="800" y="405" text-anchor="middle" fill="#f4f8ff" font-family="Inter,Arial,sans-serif" font-size="92" font-weight="750" letter-spacing="-3">Fearless<tspan fill="#35d9ff">Boost</tspan></text>
+<path d="M430 450h190m360 0h190" stroke="url(#cyan)" stroke-width="2" opacity=".8"/>
+<text x="800" y="500" text-anchor="middle" fill="#b9cde0" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="7">PC PERFORMANCE, UNDER YOUR CONTROL</text>
+<text x="800" y="548" text-anchor="middle" fill="#6f8aa4" font-family="Inter,Arial,sans-serif" font-size="15" letter-spacing="3">SAFE  •  TRANSPARENT  •  REVERSIBLE WHERE SUPPORTED</text>
 </svg>

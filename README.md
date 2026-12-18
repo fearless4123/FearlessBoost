@@ -12,7 +12,7 @@ FearlessBoost is a Windows optimization project built around one simple principl
 
 ## Project at a glance
 
-**Visual direction:** restrained graphite surfaces, cool-white typography, and a single cyan accent. See the [desktop UI redesign specification](docs/UI_REDESIGN.md) for the planned application-wide refresh.
+**Visual direction:** restrained graphite surfaces, cool-white typography, and a single muted accent. See the [desktop UI redesign specification](docs/UI_REDESIGN.md).
 
 FearlessBoost is planned as a transparent PC performance workspace. The diagrams below explain the product direction; they are **illustrations, not screenshots of implemented features**.
 
@@ -35,42 +35,26 @@ These are explanatory illustrations, not captures from the running beta.
 <p align="center"><img src="assets/system-overview-concept.svg" alt="Conceptual system monitoring overview" width="100%"></p>
 <p align="center"><img src="assets/measurement-report-concept.svg" alt="Conceptual before and after measurement report" width="100%"></p>
 
-## The idea
+## Planned application sections
 
-FearlessBoost aims to make PC optimization understandable, measurable, and reversible wherever technically possible. It is designed around two editions:
+| Section | What it will contain |
+|---|---|
+| **Overview** | Live hardware dashboard, system status, health indicators, alerts |
+| **Games** | Game discovery, per-game profiles, launch and profile status |
+| **Performance** | Performance Lab, benchmark history, FPS/frametime comparisons |
+| **Tools** | Startup/process review, Cleanup Studio, Storage Explorer, Network Check |
+| **AI Assistant** | Local-first diagnosis, game requirement comparison, log explanations |
+| **History** | Approved changes, verification results, supported rollback |
+| **Settings** | Appearance, language, permissions, monitoring and privacy controls |
 
-- **Lite:** practical Windows and gaming tools, system monitoring, safe cleanup, game profiles, and transparent user-controlled settings.
-- **AI Edition:** everything in Lite plus local AI-assisted diagnosis, personalized recommendations, bottleneck interpretation, and log analysis.
-
-AI does not get extra system permissions. Both editions use the same safety engine.
+These sections are planned product scope, not a claim that all screens or features are implemented. See [FEATURES.md](FEATURES.md) for details and [ROADMAP.md](ROADMAP.md) for the build sequence.
 
 ## Product editions
 
-| Capability | Lite | AI Edition |
-|---|---|---|
-| System dashboard and hardware inventory | Planned | Included |
-| Game discovery and per-game profiles | Planned | Included |
-| Windows/Game Mode and power settings | Planned | Included |
-| Startup and process review | Planned | Included |
-| Safe cleanup preview and reporting | Planned | Included |
-| Action preview, approval, history, rollback | Shared safety foundation | Same foundation |
-| AI-assisted diagnostics and bottleneck analysis | — | Planned |
-| Personalized optimization plans | — | Planned |
-| Game requirement and hardware analysis | — | Planned |
-| AI log/error interpretation | — | Planned |
-| Local model support | — | Planned, subject to compatibility and licensing |
+- **Lite:** system overview, game profiles, Windows tools, cleanup, storage and network utilities, and performance measurement.
+- **AI Edition:** everything in Lite plus local AI-assisted diagnosis, game requirement analysis, log interpretation, and personalized recommendations.
 
-## What Lite is intended to do
-
-1. **Dashboard:** CPU, RAM, GPU, storage, temperatures when supported, active game, and Windows status.
-2. **Game library:** detect supported Steam, Epic, and Riot installations; allow manual path correction; maintain per-game profiles.
-3. **Performance Center:** show hardware, BIOS/driver information, power plan, CPU/GPU data, and explain supported settings before changes.
-4. **Tools:** review background processes, startup apps, and safe cleanup categories.
-5. **Cleanup:** preview selected temporary/cache files, skip recent or locked files, protect personal data, and report actual deleted bytes.
-6. **History and recovery:** record approved changes, verify results, and roll back supported settings.
-7. **Privacy:** keep diagnostics local by default; no hidden telemetry or mandatory cloud AI.
-
-See the full [Lite Edition specification](docs/LITE_EDITION.md).
+AI does not get extra system permissions. Both editions use the same safety engine.
 
 ## How changes will work
 
@@ -97,36 +81,14 @@ If an action is uncertain, unsupported, or cannot be safely reversed, FearlessBo
 - Unreviewed registry packs or unknown system tweaks.
 - Killing protected Windows processes or user apps without explicit confirmation.
 
-## AI Edition
-
-The AI Edition is planned as a local-first PC specialist, not a generic chatbot. It should interpret hardware and approved telemetry, explain bottlenecks, compare game requirements, interpret sanitized logs, and assemble plans from reviewed actions. Model compatibility, license, resource usage, and offline operation must be tested before distribution.
-
-Read the [AI Edition specification](docs/AI_EDITION.md).
-
-## How we plan to build it
-
-- Audit the existing prototype and map every UI control to its actual operation.
-- Separate read-only monitoring from system-changing code.
-- Build the reviewed action catalog and safety validator.
-- Add preview, consent, backup, audit, verification, and rollback.
-- Stabilize Lite and test on supported Windows/hardware combinations.
-- Add repeatable before/after measurement.
-- Research local AI only after the Lite safety foundation is reliable.
-
-See the [development plan](docs/DEVELOPMENT_PLAN.md) and [roadmap](ROADMAP.md).
-
-## Beta screenshots
-
-The repository currently includes project branding, but **verified original screenshots from the beta application have not yet been added**. We will publish genuine screenshots captured from the running build, with private information removed. Concept images will always be labeled as concepts, never presented as real beta screens. See [beta status and screenshot checklist](docs/BETA_STATUS.md).
-
 ## Documentation
 
 - [Desktop UI Redesign](docs/UI_REDESIGN.md)
+- [Feature Plan](FEATURES.md)
+- [Roadmap](ROADMAP.md)
 - [Lite Edition](docs/LITE_EDITION.md)
 - [AI Edition](docs/AI_EDITION.md)
 - [Development Plan](docs/DEVELOPMENT_PLAN.md)
-- [Features](FEATURES.md)
-- [Roadmap](ROADMAP.md)
 - [Security Policy](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Beta Status](docs/BETA_STATUS.md)

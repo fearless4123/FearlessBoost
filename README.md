@@ -6,81 +6,108 @@
 
 FearlessBoost is a Windows optimization project built around one simple principle: users should understand and approve every meaningful change made to their PC.
 
-> **Project status:** Early development / planning. This repository documents the product vision, safety model, architecture direction, roadmap, and contribution process. Planned features are not claims of completed implementation.
+> **Project status:** Early development / prototype-to-product planning. This repository documents the product vision, safety model, architecture, roadmap, and contribution process. Planned features are not claims of completed implementation.
 
-## Why FearlessBoost?
+## The idea
 
-Many PC optimizers promise speed but provide limited visibility into what they change. FearlessBoost aims to make optimization understandable, measurable, and reversible wherever technically possible.
+FearlessBoost aims to make PC optimization understandable, measurable, and reversible wherever technically possible. It is designed around two editions:
 
-### Core principles
+- **Lite:** practical Windows and gaming tools, system monitoring, safe cleanup, game profiles, and transparent user-controlled settings.
+- **AI Edition:** everything in Lite plus local AI-assisted diagnosis, personalized recommendations, bottleneck interpretation, and log analysis.
 
-- **Transparency:** explain each proposed change, expected benefit, and risk.
-- **Consent:** never silently apply meaningful changes.
-- **Safety first:** use a reviewed allowlist; uncertain actions are not applied.
-- **Reversibility:** back up previous settings and support rollback where possible.
-- **Verification:** check whether an action succeeded and measure outcomes where practical.
-- **Honest performance claims:** no guaranteed FPS gains or fabricated benchmarks.
-- **Privacy:** local-first diagnostics; no hidden telemetry.
+AI does not get extra system permissions. Both editions use the same safety engine.
 
 ## Product editions
 
-| Capability | FearlessBoost Lite | FearlessBoost AI |
+| Capability | Lite | AI Edition |
 |---|---|---|
-| System monitoring | Planned core feature | Included |
-| Safe cleanup and startup management | Planned core feature | Included |
-| Game profiles and Windows optimization controls | Planned core feature | Included |
-| Preview, approval, history and rollback | Core safety layer | Same safety layer |
-| AI-assisted system diagnosis | — | Planned |
+| System dashboard and hardware inventory | Planned | Included |
+| Game discovery and per-game profiles | Planned | Included |
+| Windows/Game Mode and power settings | Planned | Included |
+| Startup and process review | Planned | Included |
+| Safe cleanup preview and reporting | Planned | Included |
+| Action preview, approval, history, rollback | Shared safety foundation | Same foundation |
+| AI-assisted diagnostics and bottleneck analysis | — | Planned |
 | Personalized optimization plans | — | Planned |
-| Bottleneck and game-specific analysis | — | Planned |
+| Game requirement and hardware analysis | — | Planned |
 | AI log/error interpretation | — | Planned |
+| Local model support | — | Planned, subject to compatibility and licensing |
 
-The AI edition is intended to use local models where feasible. Model compatibility, resource use, licensing, and download size must be evaluated before distribution. No paid API or mandatory cloud AI is part of the current product direction.
+## What Lite is intended to do
 
-## Safety workflow
+1. **Dashboard:** CPU, RAM, GPU, storage, temperatures when supported, active game, and Windows status.
+2. **Game library:** detect supported Steam, Epic, and Riot installations; allow manual path correction; maintain per-game profiles.
+3. **Performance Center:** show hardware, BIOS/driver information, power plan, CPU/GPU data, and explain supported settings before changes.
+4. **Tools:** review background processes, startup apps, and safe cleanup categories.
+5. **Cleanup:** preview selected temporary/cache files, skip recent or locked files, protect personal data, and report actual deleted bytes.
+6. **History and recovery:** record approved changes, verify results, and roll back supported settings.
+7. **Privacy:** keep diagnostics local by default; no hidden telemetry or mandatory cloud AI.
 
-1. Detect relevant system information.
-2. Generate a recommendation from reviewed rules.
-3. Validate the action against a strict safety policy.
-4. Show the exact proposed change, benefit, and risk.
-5. Ask the user for explicit approval.
-6. Back up the prior state when supported.
-7. Apply only the approved allowlisted action.
-8. Verify the result and record an audit entry.
-9. Offer rollback when a reliable restore path exists.
+See the full [Lite Edition specification](docs/LITE_EDITION.md).
 
-**If an action is uncertain, unsupported, or cannot be safely reversed, FearlessBoost should skip it.**
+## How changes will work
 
-## Planned safeguards
+Every meaningful system change should follow this lifecycle:
 
-- Never delete personal documents, downloads, game saves, credentials, or user data.
-- Never disable antivirus, firewall, Windows Update, or essential Windows services.
-- No arbitrary AI-generated shell commands or scripts.
-- No automatic BIOS, firmware, or driver flashing.
-- No unreviewed registry tweaks or forced overclocking.
-- Protect critical Windows processes and user-selected applications.
-- Skip locked, inaccessible, or unfamiliar files during cleanup.
+1. Detect and explain the current state.
+2. Recommend a reviewed action.
+3. Validate target and parameters against a strict allowlist.
+4. Show exact current and proposed values, benefit, risk, and reversibility.
+5. Ask for explicit approval.
+6. Back up the previous state where supported.
+7. Apply only the approved action.
+8. Verify the outcome and write an audit entry.
+9. Offer rollback where a reliable restore path exists.
 
-## Technology direction
+If an action is uncertain, unsupported, or cannot be safely reversed, FearlessBoost should skip it.
 
-The current prototype direction is a native Windows desktop application using Python, CustomTkinter, and system-monitoring libraries such as psutil. Hardware-specific telemetry may use vendor-supported tools when available. Architecture and implementation may change as the project matures.
+## What will never be automatic
+
+- Disabling antivirus, firewall, Windows Update, or essential Windows services.
+- Deleting personal documents, downloads, credentials, browser sessions, or game saves.
+- Executing arbitrary AI-generated scripts or commands.
+- BIOS/firmware flashing, forced overclocking, or voltage changes.
+- Unreviewed registry packs or unknown system tweaks.
+- Killing protected Windows processes or user apps without explicit confirmation.
+
+## AI Edition
+
+The AI Edition is planned as a local-first PC specialist, not a generic chatbot. It should interpret hardware and approved telemetry, explain bottlenecks, compare game requirements, interpret sanitized logs, and assemble plans from reviewed actions. Model compatibility, license, resource usage, and offline operation must be tested before distribution.
+
+Read the [AI Edition specification](docs/AI_EDITION.md).
+
+## How we plan to build it
+
+- Audit the existing prototype and map every UI control to its actual operation.
+- Separate read-only monitoring from system-changing code.
+- Build the reviewed action catalog and safety validator.
+- Add preview, consent, backup, audit, verification, and rollback.
+- Stabilize Lite and test on supported Windows/hardware combinations.
+- Add repeatable before/after measurement.
+- Research local AI only after the Lite safety foundation is reliable.
+
+See the [development plan](docs/DEVELOPMENT_PLAN.md) and [roadmap](ROADMAP.md).
+
+## Beta screenshots
+
+The repository currently includes project branding, but **verified original screenshots from the beta application have not yet been added**. We will publish genuine screenshots captured from the running build, with private information removed. Concept images will always be labeled as concepts, never presented as real beta screens. See [beta status and screenshot checklist](docs/BETA_STATUS.md).
 
 ## Documentation
 
+- [Lite Edition](docs/LITE_EDITION.md)
+- [AI Edition](docs/AI_EDITION.md)
+- [Development Plan](docs/DEVELOPMENT_PLAN.md)
 - [Features](FEATURES.md)
 - [Roadmap](ROADMAP.md)
-- [Security model](SECURITY.md)
+- [Security Policy](SECURITY.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Testing strategy](TESTING.md)
+- [Beta Status](docs/BETA_STATUS.md)
+- [Testing Strategy](TESTING.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## Current limitations
 
-This is an unfinished project. Not every item in the feature list is implemented, tested, or available for public use. Compatibility and performance vary by PC configuration. A restore point or backup is not a guarantee that every system change can be reversed.
-
-## Contributions and feedback
-
-Bug reports, safety concerns, feature proposals, and documentation improvements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) first.
+This is an unfinished project. Not every item described here is implemented, tested, or available for public use. Compatibility and performance vary by PC. No software can promise zero risk or universal FPS gains.
 
 ## License
 

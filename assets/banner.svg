@@ -1,11 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
-<title id="title">FearlessBoost — PC performance, under your control</title><desc id="desc">Premium dark graphite and midnight navy technology banner with a cyan shield monogram, refined typography, and a subtle circuit grid.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08111f"/><stop offset=".55" stop-color="#0b1728"/><stop offset="1" stop-color="#030812"/></linearGradient><linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d2fbff"/><stop offset=".48" stop-color="#38dcff"/><stop offset="1" stop-color="#1677df"/></linearGradient><radialGradient id="halo"><stop stop-color="#087fbb" stop-opacity=".28"/><stop offset="1" stop-color="#087fbb" stop-opacity="0"/></radialGradient><pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" fill="none" stroke="#24425d" stroke-width="1" opacity=".24"/></pattern><filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="1600" height="620" fill="url(#bg)"/><rect width="1600" height="620" fill="url(#grid)"/><ellipse cx="800" cy="245" rx="520" ry="330" fill="url(#halo)"/>
-<g fill="none" stroke="#1c739f" stroke-width="2" opacity=".3"><path d="M0 125h260l76 76h180M1600 140h-260l-76 76h-180M0 500h300l60-60h160M1600 485h-300l-60-60h-160"/></g>
-<g transform="translate(800 190)" filter="url(#glow)"><path d="M0 -112 106 -58v100L0 123-106 42V-58Z" fill="#081a2a" stroke="url(#cyan)" stroke-width="7"/><path d="M-48 -54H58L30 -20h-48v30h58L9 44h-27v44h-30Z" fill="url(#cyan)"/></g>
-<text x="800" y="405" text-anchor="middle" fill="#f4f8ff" font-family="Inter,Arial,sans-serif" font-size="92" font-weight="750" letter-spacing="-3">Fearless<tspan fill="#35d9ff">Boost</tspan></text>
-<path d="M430 450h190m360 0h190" stroke="url(#cyan)" stroke-width="2" opacity=".8"/>
-<text x="800" y="500" text-anchor="middle" fill="#b9cde0" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="7">PC PERFORMANCE, UNDER YOUR CONTROL</text>
-<text x="800" y="548" text-anchor="middle" fill="#6f8aa4" font-family="Inter,Arial,sans-serif" font-size="15" letter-spacing="3">SAFE  •  TRANSPARENT  •  REVERSIBLE WHERE SUPPORTED</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+<title id="title">FearlessBoost</title><desc id="desc">Minimal premium graphite banner with subtle grid, cyan monogram and restrained typography.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111A22"/><stop offset="1" stop-color="#0B1117"/></linearGradient><pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#263743" stroke-width="1" opacity=".32"/></pattern><linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#EAF7FC"/><stop offset="1" stop-color="#62C6E4"/></linearGradient></defs>
+<rect width="1600" height="520" fill="url(#bg)"/><rect width="1600" height="520" fill="url(#grid)"/>
+<path d="M0 90h370l60 60h180M1600 430h-340l-60-60h-180" fill="none" stroke="#315062" stroke-width="2" opacity=".35"/>
+<g transform="translate(800 158)"><rect x="-72" y="-72" width="144" height="144" rx="34" fill="#101820" stroke="#334653" stroke-width="2"/><path d="M-38 -40h82v24h-55v25h48v23h-48v46h-27z" fill="url(#accent)"/><path d="M-38 -40h82" stroke="#9CE4F5" stroke-width="3"/></g>
+<text x="800" y="340" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="84" font-weight="700" letter-spacing="-3" fill="#F0F5F7">Fearless<tspan fill="#75CDE8">Boost</tspan></text>
+<text x="800" y="398" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="6" fill="#A9BAC4">PC PERFORMANCE, UNDER YOUR CONTROL</text>
+<path d="M585 435h430" stroke="#426174" stroke-width="2"/>
 </svg>

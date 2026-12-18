@@ -44,6 +44,14 @@ These are explanatory interface concepts, not captures from the running beta.
 
 **Performance report concept:** compare measured results before and after a change, including test conditions and limitations. No guaranteed FPS gains.
 
+## Desktop UI concept
+
+The first desktop UI concept is now available. It shows six coordinated screens in one consistent design system. This is a visual specification for the next application rebuild, not a claim that these screens are already implemented.
+
+![FearlessBoost desktop UI concept](assets/fearlessboost-ui-concept-01.svg)
+
+See [UI Concept 01](docs/UI_CONCEPT_01.md) for screen descriptions and implementation notes.
+
 ## Planned application sections
 
 | Section | What it will contain |

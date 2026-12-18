@@ -1,10 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
-<title id="title">FearlessBoost</title><desc id="desc">Minimal premium graphite banner with subtle grid, cyan monogram and restrained typography.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111A22"/><stop offset="1" stop-color="#0B1117"/></linearGradient><pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#263743" stroke-width="1" opacity=".32"/></pattern><linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#EAF7FC"/><stop offset="1" stop-color="#62C6E4"/></linearGradient></defs>
-<rect width="1600" height="520" fill="url(#bg)"/><rect width="1600" height="520" fill="url(#grid)"/>
-<path d="M0 90h370l60 60h180M1600 430h-340l-60-60h-180" fill="none" stroke="#315062" stroke-width="2" opacity=".35"/>
-<g transform="translate(800 158)"><rect x="-72" y="-72" width="144" height="144" rx="34" fill="#101820" stroke="#334653" stroke-width="2"/><path d="M-38 -40h82v24h-55v25h48v23h-48v46h-27z" fill="url(#accent)"/><path d="M-38 -40h82" stroke="#9CE4F5" stroke-width="3"/></g>
-<text x="800" y="340" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="84" font-weight="700" letter-spacing="-3" fill="#F0F5F7">Fearless<tspan fill="#75CDE8">Boost</tspan></text>
-<text x="800" y="398" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="6" fill="#A9BAC4">PC PERFORMANCE, UNDER YOUR CONTROL</text>
-<path d="M585 435h430" stroke="#426174" stroke-width="2"/>
+<title id="title">FearlessBoost</title>
+<desc id="desc">A restrained graphite banner with a simple monogram and clean typography.</desc>
+<defs>
+  <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#15191E"/>
+    <stop offset="1" stop-color="#101317"/>
+  </linearGradient>
+  <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F4F7F8"/>
+    <stop offset="1" stop-color="#A9C7D2"/>
+  </linearGradient>
+</defs>
+<rect width="1600" height="520" fill="url(#background)"/>
+<rect x="1" y="1" width="1598" height="518" rx="18" fill="none" stroke="#2B333A" stroke-width="2"/>
+<g transform="translate(800 150)">
+  <rect x="-46" y="-46" width="92" height="92" rx="22" fill="#1C2329" stroke="#46545E" stroke-width="1.5"/>
+  <path d="M-20 -25H23V-11H-4V-2H17V12H-4V27H-20Z" fill="url(#mark)"/>
+  <path d="M-20 -25H23" stroke="#DDE8EC" stroke-width="2"/>
+</g>
+<text x="800" y="302" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="76" font-weight="650" letter-spacing="-2.5" fill="#F1F4F5">FearlessBoost</text>
+<rect x="740" y="338" width="120" height="2" rx="1" fill="#8CAAB7" opacity=".8"/>
+<text x="800" y="390" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="500" letter-spacing="5.5" fill="#AAB5BC">SAFE. TRANSPARENT. IN CONTROL.</text>
+<text x="800" y="468" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="500" letter-spacing="2.5" fill="#697780">WINDOWS PERFORMANCE, MADE CLEAR.</text>
 </svg>

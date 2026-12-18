@@ -2,127 +2,102 @@
 
 # FearlessBoost
 
-**Safety-first Windows PC optimization.**
+**Windows performance. Clear control.**
 
-FearlessBoost is a Windows optimization project built around one simple principle: users should understand and approve every meaningful change made to their PC.
+A desktop control center for understanding your PC, reviewing system changes, and measuring results.
 
-> **Project status:** Early development / prototype-to-product planning. This repository documents the product vision, safety model, architecture, roadmap, and contribution process. Planned features are not claims of completed implementation.
+<sub>EARLY DEVELOPMENT · UI CONCEPTS · NOT A RELEASED BUILD</sub>
 
-## Project at a glance
+---
 
-**Visual direction:** restrained graphite surfaces, cool-white typography, and a single muted accent. See the [desktop UI redesign specification](docs/UI_REDESIGN.md).
+## Overview
 
-The visuals below are placed directly in the page, with their explanations immediately underneath. They are product diagrams and concepts, **not screenshots of implemented features**.
+A focused summary of processor, graphics, memory, storage, temperatures, and current system activity. Only supported live readings will appear; unavailable sensor data will be identified rather than guessed.
 
-## Product editions
+![FearlessBoost Overview screen concept](assets/ui-overview.svg)
 
-![Comparison of the planned Lite and AI editions](assets/editions-overview.svg)
+## Performance Lab
 
-The Lite edition is planned for everyday monitoring and Windows tools. The AI Edition adds local AI-assisted diagnosis and recommendations. Both editions share the same safety engine.
+Compare benchmark runs using average FPS, 1% low, and frametime. Each result keeps its test conditions so comparisons remain meaningful. No promised or fabricated performance gains.
 
-## How optimization works
+![FearlessBoost Performance Lab screen concept](assets/ui-performance.svg)
 
-![Planned safety workflow from detection to verification](assets/optimization-flow.svg)
+## Startup Manager
 
-Every meaningful change should be inspected, explained, previewed, approved by the user, applied, and verified. Supported changes should also have a recovery path.
+Review applications that launch with Windows, including publisher and current state. Changes require a clear preview and approval, and the result is recorded in History.
 
-## Privacy and user control
+![FearlessBoost Startup Manager screen concept](assets/ui-startup.svg)
 
-![FearlessBoost user-control and privacy principles](assets/privacy-principles.svg)
+## Game Library
 
-Diagnostics should remain local by default. The app should not make hidden changes, collect undisclosed telemetry, or send private system information to an AI service without clear user choice.
+Keep installed games and their profiles in one place. Find games, review profile availability, and see exactly which settings a selected profile proposes to change.
 
-## Product experience concepts
+![FearlessBoost Game Library screen concept](assets/ui-games.svg)
 
-These are explanatory interface concepts, not captures from the running beta.
+## AI Assistant
 
-![Conceptual system monitoring overview](assets/system-overview-concept.svg)
+Get plain-language explanations of system readings, possible causes, and suggested checks. The assistant is advisory: it does not run arbitrary commands or apply changes without approval.
 
-**System Overview concept:** a single place to inspect hardware usage, temperatures when supported, and overall system status.
+![FearlessBoost AI Assistant screen concept](assets/ui-assistant.svg)
 
-![Conceptual before and after measurement report](assets/measurement-report-concept.svg)
+## Activity History
 
-**Performance report concept:** compare measured results before and after a change, including test conditions and limitations. No guaranteed FPS gains.
+See what was approved, what completed, what failed, and what was skipped. Supported settings can offer a verified restore option.
 
-## Desktop UI concept
+![FearlessBoost Activity History screen concept](assets/ui-history.svg)
 
-The first desktop UI concept is now available. It shows six coordinated screens in one consistent design system. This is a visual specification for the next application rebuild, not a claim that these screens are already implemented.
+## More tools
 
-![FearlessBoost desktop UI concept](assets/fearlessboost-ui-concept-01.svg)
+### Cleanup Studio
+Preview supported temporary-file and cache categories before cleanup. Review file counts and estimated space, then see the actual result. Personal files, credentials, browser sessions, and game saves stay protected.
 
-See [UI Concept 01](docs/UI_CONCEPT_01.md) for screen descriptions and implementation notes.
+### Storage Explorer
+Understand disk usage by folder and category. Find large files without silently deleting or moving anything.
 
-## Planned application sections
+### Network Check
+Review connection latency, jitter, and packet loss with the test destination and duration shown. A local test is not a promise of in-game ping.
 
-| Section | What it will contain |
-|---|---|
-| **Overview** | Live hardware dashboard, system status, health indicators, alerts |
-| **Games** | Game discovery, per-game profiles, launch and profile status |
-| **Performance** | Performance Lab, benchmark history, FPS/frametime comparisons |
-| **Tools** | Startup/process review, Cleanup Studio, Storage Explorer, Network Check |
-| **AI Assistant** | Local-first diagnosis, game requirement comparison, log explanations |
-| **History** | Approved changes, verification results, supported rollback |
-| **Settings** | Appearance, language, permissions, monitoring and privacy controls |
+### System Monitor
+Track supported CPU, GPU, memory, and temperature readings. Configure alerts and pause background monitoring at any time.
 
-These sections are planned product scope, not a claim that all screens or features are implemented. See [FEATURES.md](FEATURES.md) for details and [ROADMAP.md](ROADMAP.md) for the build sequence.
+### Settings
+Control appearance, language, permissions, notifications, monitoring, and privacy preferences.
 
-## Product editions
+---
 
-- **Lite:** system overview, game profiles, Windows tools, cleanup, storage and network utilities, and performance measurement.
-- **AI Edition:** everything in Lite plus local AI-assisted diagnosis, game requirement analysis, log interpretation, and personalized recommendations.
+## One consistent design system
 
-AI does not get extra system permissions. Both editions use the same safety engine.
+Graphite surfaces, cool-white typography, restrained cyan accents, readable spacing, and concise labels. The goal is a premium Windows utility—not a neon gaming dashboard.
 
-## How changes will work
+[UI design rules](docs/UI_REDESIGN.md) · [Interface wording guide](docs/UI_COPY.md)
 
-Every meaningful system change should follow this lifecycle:
+## Safety by design
 
-1. Detect and explain the current state.
-2. Recommend a reviewed action.
-3. Validate target and parameters against a strict allowlist.
-4. Show exact current and proposed values, benefit, risk, and reversibility.
-5. Ask for explicit approval.
-6. Back up the previous state where supported.
-7. Apply only the approved action.
-8. Verify the outcome and write an audit entry.
-9. Offer rollback where a reliable restore path exists.
+Every meaningful system change follows the same sequence:
 
-If an action is uncertain, unsupported, or cannot be safely reversed, FearlessBoost should skip it.
+1. Inspect the current state.
+2. Explain the proposed change and its impact.
+3. Show the current and proposed values.
+4. Ask for approval.
+5. Back up the previous state where supported.
+6. Apply only the approved action.
+7. Verify the result and record it.
+8. Offer rollback where a reliable restore path exists.
 
-## What will never be automatic
+FearlessBoost will not silently disable security features, remove personal files, run arbitrary AI-generated commands, or force BIOS, firmware, voltage, or overclocking changes.
 
-- Disabling antivirus, firewall, Windows Update, or essential Windows services.
-- Deleting personal documents, downloads, credentials, browser sessions, or game saves.
-- Executing arbitrary AI-generated scripts or commands.
-- BIOS/firmware flashing, forced overclocking, or voltage changes.
-- Unreviewed registry packs or unknown system tweaks.
-- Killing protected Windows processes or user apps without explicit confirmation.
+## Editions
 
-## Documentation
+**Lite** — system overview, game profiles, Windows tools, cleanup, storage, network checks, and performance measurement.
 
-- [Desktop UI Redesign](docs/UI_REDESIGN.md)
-- [UI Copy Guide](docs/UI_COPY.md)
-- [Overview screen](assets/ui-overview.svg)
-- [Performance Lab screen](assets/ui-performance.svg)
-- [Startup Manager screen](assets/ui-startup.svg)
-- [Game Library screen](assets/ui-games.svg)
-- [AI Assistant screen](assets/ui-assistant.svg)
-- [Activity History screen](assets/ui-history.svg)
-- [Feature Plan](FEATURES.md)
-- [Roadmap](ROADMAP.md)
-- [Lite Edition](docs/LITE_EDITION.md)
-- [AI Edition](docs/AI_EDITION.md)
-- [Development Plan](docs/DEVELOPMENT_PLAN.md)
-- [Security Policy](SECURITY.md)
+**AI Edition** — Lite features plus local AI-assisted diagnosis, game requirement checks, and log explanations. AI uses the same safety rules and does not receive extra system permissions.
+
+## Project status
+
+The images on this page are **design concepts**, not screenshots of a running application. The screen layouts and copy are being prepared for integration into the private desktop application. Features remain planned until implemented and tested.
+
+- [Feature scope](FEATURES.md)
+- [Development roadmap](ROADMAP.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Beta Status](docs/BETA_STATUS.md)
-- [Testing Strategy](TESTING.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Current limitations
-
-This is an unfinished project. Not every item described here is implemented, tested, or available for public use. Compatibility and performance vary by PC. No software can promise zero risk or universal FPS gains.
-
-## License
-
-No open-source license has been selected yet. Until a license is added, all rights are reserved by the project owner; do not assume permission to reuse or redistribute this repository's contents.
+- [Security policy](SECURITY.md)
+- [Testing strategy](TESTING.md)

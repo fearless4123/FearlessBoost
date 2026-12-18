@@ -8,32 +8,41 @@ FearlessBoost is a Windows optimization project built around one simple principl
 
 > **Project status:** Early development / prototype-to-product planning. This repository documents the product vision, safety model, architecture, roadmap, and contribution process. Planned features are not claims of completed implementation.
 
-<p align="center"><img src="assets/logo.svg" alt="FearlessBoost emblem" width="112"></p>
-
 ## Project at a glance
 
 **Visual direction:** restrained graphite surfaces, cool-white typography, and a single muted accent. See the [desktop UI redesign specification](docs/UI_REDESIGN.md).
 
-FearlessBoost is planned as a transparent PC performance workspace. The diagrams below explain the product direction; they are **illustrations, not screenshots of implemented features**.
+The visuals below are placed directly in the page, with their explanations immediately underneath. They are product diagrams and concepts, **not screenshots of implemented features**.
 
-<p align="center">
-  <img src="assets/editions-overview.svg" alt="Comparison of the planned Lite and AI editions" width="100%">
-</p>
+## Product editions
 
-<p align="center">
-  <img src="assets/optimization-flow.svg" alt="Planned safety workflow from detection to verification" width="100%">
-</p>
+![Comparison of the planned Lite and AI editions](assets/editions-overview.svg)
 
-<p align="center">
-  <img src="assets/privacy-principles.svg" alt="FearlessBoost user-control and privacy principles" width="100%">
-</p>
+The Lite edition is planned for everyday monitoring and Windows tools. The AI Edition adds local AI-assisted diagnosis and recommendations. Both editions share the same safety engine.
 
-### Product experience concepts
+## How optimization works
 
-These are explanatory illustrations, not captures from the running beta.
+![Planned safety workflow from detection to verification](assets/optimization-flow.svg)
 
-<p align="center"><img src="assets/system-overview-concept.svg" alt="Conceptual system monitoring overview" width="100%"></p>
-<p align="center"><img src="assets/measurement-report-concept.svg" alt="Conceptual before and after measurement report" width="100%"></p>
+Every meaningful change should be inspected, explained, previewed, approved by the user, applied, and verified. Supported changes should also have a recovery path.
+
+## Privacy and user control
+
+![FearlessBoost user-control and privacy principles](assets/privacy-principles.svg)
+
+Diagnostics should remain local by default. The app should not make hidden changes, collect undisclosed telemetry, or send private system information to an AI service without clear user choice.
+
+## Product experience concepts
+
+These are explanatory interface concepts, not captures from the running beta.
+
+![Conceptual system monitoring overview](assets/system-overview-concept.svg)
+
+**System Overview concept:** a single place to inspect hardware usage, temperatures when supported, and overall system status.
+
+![Conceptual before and after measurement report](assets/measurement-report-concept.svg)
+
+**Performance report concept:** compare measured results before and after a change, including test conditions and limitations. No guaranteed FPS gains.
 
 ## Planned application sections
 

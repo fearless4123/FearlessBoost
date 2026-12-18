@@ -1,77 +1,84 @@
-# FearlessBoost Lite — Product Specification
+# FearlessBoost Editions — Lite and AI Edition
 
-FearlessBoost Lite is the free, practical Windows optimization edition. Its purpose is to give users a clear view of their PC and a safe way to manage a limited set of supported Windows and gaming settings.
+FearlessBoost is planned in two editions. **Lite** provides the core PC monitoring and user-controlled Windows tools. **AI Edition** includes everything in Lite and adds local AI-assisted analysis and recommendations.
 
-**Status:** product specification. This document describes the intended edition; not every capability is currently implemented or ready for release.
+Both editions use the same safety engine. AI does not receive extra permission to change Windows, and core safety, transparency, approval, backup, and recovery behavior are not paywalled.
 
-## 1. First launch and system profile
+**Status:** product comparison and specifications. This is the intended product scope, not a statement that the features are already implemented or released.
 
-On first launch, Lite should identify Windows version/build, CPU, RAM, storage and graphics adapter; check which telemetry sources are available; show whether it has standard or administrator permissions; explain why elevated permission may be needed; and create a local profile without uploading system information. No optimization should run during first launch.
+## Edition comparison
 
-## 2. Dashboard
+| Capability | Lite | AI Edition |
+|---|:---:|:---:|
+| System dashboard and supported live readings | ✓ | ✓ |
+| Hardware and Windows information | ✓ | ✓ |
+| Game library and per-game profiles | ✓ | ✓ |
+| Startup application review | ✓ | ✓ |
+| Process and background-app review | ✓ | ✓ |
+| Cleanup Studio with preview and result report | ✓ | ✓ |
+| Storage Explorer | ✓ | ✓ |
+| Network Check | ✓ | ✓ |
+| Performance Lab and benchmark comparison | ✓ | ✓ |
+| Activity History | ✓ | ✓ |
+| Approval before meaningful system changes | ✓ | ✓ |
+| Backup and rollback for supported settings | ✓ | ✓ |
+| AI-assisted system diagnosis | — | ✓ |
+| Evidence-based bottleneck explanations | — | ✓ |
+| Game requirement comparison | — | ✓ |
+| Sanitized log and error explanation | — | ✓ |
+| Personalized recommendations from reviewed actions | — | ✓ |
+| Local model selection and management | — | ✓ |
+| AI explanation of benchmark differences | — | ✓ |
 
-Planned cards:
-- CPU usage and temperature when a trustworthy sensor is available.
-- RAM usage and available memory.
-- GPU usage, temperature, clock and VRAM when supported.
-- Disk activity and free storage.
-- Active game and current profile.
-- Windows power plan and Game Mode status.
+## Lite — Essential control
 
-Unavailable values must say **Not available**, not display fabricated readings. Sampling should be configurable and resource-conscious.
+Lite is intended for users who want to understand their PC and manage supported settings without an AI model. It focuses on a reliable system overview, game profiles, startup and process review, cleanup previews, storage and network utilities, and performance measurement where capture is supported.
 
-## 3. Game library and profiles
+Lite should remain useful on its own. It does not require a cloud account or paid AI API. Hardware readings depend on supported sensors and drivers, and unavailable values must be labelled clearly.
 
-The game library should detect supported games from known Steam, Epic Games and Riot installation locations, allow users to manually add or correct a path, avoid scanning unrelated personal folders, and show each game's executable and profile status.
+### Planned Lite modules
 
-A profile may contain supported settings such as user-selected process priority with conservative defaults, Windows graphics preference for a selected executable where supported, Game Mode status, selected power-plan preference, and optional background-app reminders.
+- **Overview:** CPU, GPU, memory, storage, supported temperatures, and current session.
+- **My PC:** hardware inventory, Windows version, and supported device details.
+- **Optimize:** reviewed recommendations with current/proposed values, risk, and reversibility.
+- **Games:** supported game discovery and per-game profiles.
+- **Tools:** startup review, process inspection, cleanup, storage analysis, and network tests.
+- **Performance Lab:** recorded benchmark sessions and comparisons when reliable capture is available.
+- **History:** local record of approved actions, outcomes, and supported restore options.
+- **Settings:** appearance, language, monitoring, permissions, and privacy preferences.
 
-The app must not kill Discord, Spotify, launchers, anti-cheat, voice chat, accessibility software, or other apps automatically. Any process-management feature must show the exact process, explain the impact, and require confirmation. Protected processes must never be offered as targets.
+## AI Edition — Additional intelligence
 
-## 4. Performance Center
+AI Edition includes every Lite capability. Its additional value is helping users interpret the information already available to FearlessBoost. It is planned to explain possible CPU, GPU, memory, and storage bottlenecks; compare detected hardware with game requirements; interpret sanitized error logs; and explain measured differences between benchmark runs.
 
-This is a diagnostic and settings page, not a magic "boost everything" button.
+The product direction is local-first AI using compatible open-weight models where licensing, hardware requirements, performance, and privacy behavior can be validated. Model downloads will be optional and their size and resource requirements disclosed. If a computer cannot run a suitable model, the AI features should remain unavailable without affecting Lite.
 
-Planned sections:
-- Hardware and Windows summary.
-- Power plan inspection.
-- CPU power settings with clear explanation.
-- GPU telemetry and supported graphics preference.
-- BIOS and driver information as read-only information.
-- Recommendations with reason, risk, and reversibility.
+### Planned AI capabilities
 
-No automatic BIOS/firmware update, driver installation, voltage change, overclock, or undocumented registry pack.
+- Explain system health using hardware inventory and user-approved telemetry.
+- Separate measured facts from possible causes and uncertain hypotheses.
+- Compare a game's requirements with detected hardware.
+- Explain sanitized Windows and application logs.
+- Prepare personalized plans using only reviewed actions.
+- Explain before/after benchmark results and possible confounding factors.
+- Offer local model selection and management, subject to license and compatibility checks.
 
-For each setting change, show current value, proposed value, why it may help, possible downside, reversibility, and required permission.
+## Shared safety and privacy
 
-## 5. Tools and cleanup center
+| Protection | Lite | AI Edition |
+|---|:---:|:---:|
+| Explicit approval for system changes | ✓ | ✓ |
+| Strict allowlist of supported actions | ✓ | ✓ |
+| Preview of exact change and expected impact | ✓ | ✓ |
+| Backup before supported changes | ✓ | ✓ |
+| Verification and action history | ✓ | ✓ |
+| Rollback where a reliable restore path exists | ✓ | ✓ |
+| No arbitrary command execution | ✓ | ✓ |
+| No silent security-feature changes | ✓ | ✓ |
+| Local-first diagnostics and clear data controls | ✓ | ✓ |
 
-### Background applications
-Show running processes with readable names and publishers where available. Distinguish user apps from Windows/system processes. Explain that closing an app may interrupt downloads, calls, sync, or unsaved work. Never terminate protected or critical processes. Ask for confirmation before ending a process.
+AI is a recommender, not an executor. It cannot run arbitrary generated PowerShell, CMD, Python, or registry scripts; bypass the action allowlist; disable Windows security; or claim success without verification. AI suggestions are converted into structured requests for known actions and validated by the same deterministic safety engine used by Lite.
 
-### Safe cleanup
-Initial allowed categories may include the current user's temporary directory, Windows temporary directory only when permissions and safety checks pass, selected browser cache directories (never cookies, passwords, sessions, or browsing history), and crash dump files only after explicit selection and explanation.
+## Availability and implementation status
 
-Before cleanup, list categories and paths, show estimated reclaimable space and age/safety filters, and require explicit selection and confirmation. After cleanup, report bytes actually deleted, skipped/locked files and errors. Never claim estimated space as actual reclaimed space.
-
-## 6. Settings, history, and recovery
-
-Planned settings include launch behavior, theme, telemetry refresh interval, notifications, game profile defaults, backup/history location, and export of a sanitized diagnostic report.
-
-Every system-changing action should create a local audit entry with timestamp, action, prior value, new value, approval, result, and rollback availability. Sensitive data should not be logged.
-
-## 7. How Lite will be built
-
-1. Inventory current prototype code and dependencies.
-2. Separate read-only monitoring from write-capable operations.
-3. Create a typed catalog of supported actions.
-4. Build the safety validator and protected-resource rules.
-5. Build preview and approval dialogs.
-6. Implement backups and rollback for supported settings.
-7. Add post-action verification and audit history.
-8. Test cleanup and process management in disposable Windows test environments.
-9. Package and sign only after repeatable tests pass.
-
-## 8. Lite exclusions
-
-Lite will not include local AI model management, AI log interpretation, AI-generated custom optimization plans, or cloud AI services. Core safety, transparency, and rollback must never be paywalled.
+All items above are planned capabilities. They become available only after implementation, compatibility checks, safety testing, and release validation. The edition names describe product scope, not current feature availability.

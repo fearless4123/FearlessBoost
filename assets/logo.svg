@@ -1,3 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#d9fbff"/><stop offset=".5" stop-color="#23d5ff"/><stop offset="1" stop-color="#0875d5"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="512" height="512" rx="112" fill="#06101d"/><path d="M256 54L410 132V282L256 438L102 282V132Z" fill="#081c2b" stroke="url(#g)" stroke-width="18" filter="url(#s)"/><path d="M170 158H354L316 204H221V249H323L282 296H170Z" fill="url(#g)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">FearlessBoost emblem</title><desc id="d">A precision-cut F monogram inside a layered shield, in ice-cyan and deep navy.</desc>
+<defs><linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#baf7ff"/><stop offset=".42" stop-color="#31d7ff"/><stop offset="1" stop-color="#1474d4"/></linearGradient><linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102941"/><stop offset="1" stop-color="#071321"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 0.03 0 0 0 0 0.62 0 0 0 0 0.95 0 0 0 .45 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect x="12" y="12" width="488" height="488" rx="112" fill="#050c16" stroke="#1a354d" stroke-width="2"/>
+<path d="M256 55 411 133v145L256 449 101 278V133Z" fill="#071522" stroke="#123a55" stroke-width="9"/>
+<path d="M256 76 390 143v126L256 421 122 269V143Z" fill="url(#plate)" stroke="url(#edge)" stroke-width="5" filter="url(#shadow)"/>
+<path d="M174 157h177l-35 43H226v46h109l-37 43H226v74h-52z" fill="url(#edge)"/>
+<path d="M174 157h177" stroke="#e4fbff" stroke-width="3" opacity=".7"/>
+<circle cx="256" cy="256" r="184" fill="none" stroke="#2dd6ff" stroke-width="1" opacity=".14"/>
+</svg>

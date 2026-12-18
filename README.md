@@ -8,6 +8,22 @@ FearlessBoost is a Windows optimization project built around one simple principl
 
 > **Project status:** Early development / prototype-to-product planning. This repository documents the product vision, safety model, architecture, roadmap, and contribution process. Planned features are not claims of completed implementation.
 
+## Project at a glance
+
+FearlessBoost is planned as a transparent PC performance workspace. The diagrams below explain the product direction; they are **illustrations, not screenshots of implemented features**.
+
+<p align="center">
+  <img src="assets/editions-overview.svg" alt="Comparison of the planned Lite and AI editions" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/optimization-flow.svg" alt="Planned safety workflow from detection to verification" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/privacy-principles.svg" alt="FearlessBoost user-control and privacy principles" width="100%">
+</p>
+
 ## The idea
 
 FearlessBoost aims to make PC optimization understandable, measurable, and reversible wherever technically possible. It is designed around two editions:

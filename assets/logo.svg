@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#d9fbff"/><stop offset=".5" stop-color="#23d5ff"/><stop offset="1" stop-color="#0875d5"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" rx="112" fill="#06101d"/><path d="M256 54L410 132V282L256 438L102 282V132Z" fill="#081c2b" stroke="url(#g)" stroke-width="18" filter="url(#s)"/><path d="M170 158H354L316 204H221V249H323L282 296H170Z" fill="url(#g)"/></svg>

@@ -101,6 +101,13 @@ If an action is uncertain, unsupported, or cannot be safely reversed, FearlessBo
 ## Documentation
 
 - [Desktop UI Redesign](docs/UI_REDESIGN.md)
+- [UI Copy Guide](docs/UI_COPY.md)
+- [Overview screen](assets/ui-overview.svg)
+- [Performance Lab screen](assets/ui-performance.svg)
+- [Startup Manager screen](assets/ui-startup.svg)
+- [Game Library screen](assets/ui-games.svg)
+- [AI Assistant screen](assets/ui-assistant.svg)
+- [Activity History screen](assets/ui-history.svg)
 - [Feature Plan](FEATURES.md)
 - [Roadmap](ROADMAP.md)
 - [Lite Edition](docs/LITE_EDITION.md)

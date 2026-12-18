@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600" role="img" aria-labelledby="title desc">
+<title id="title">FearlessBoost — Safe. Transparent. In Control.</title>
+<desc id="desc">Dark navy technology banner with a cyan shield and F emblem, PC hardware silhouettes, and the FearlessBoost wordmark.</desc>
+<defs>
+ <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#b9f5ff"/><stop offset=".55" stop-color="#27d9ff"/><stop offset="1" stop-color="#0878db"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07101d"/><stop offset="1" stop-color="#02060d"/></linearGradient>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#0b3150" stroke-width="1" opacity=".55"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="600" fill="url(#bg)"/><rect width="1600" height="600" fill="url(#grid)"/>
+<g fill="none" stroke="#07558a" stroke-width="3" opacity=".55"><path d="M0 100H300L360 40H600M1600 120H1320L1260 60H1050M0 500H260L320 560H520M1600 480H1370L1300 540H1100"/></g>
+<g opacity=".16" fill="#0c2943" stroke="#087bb8" stroke-width="3"><rect x="70" y="185" width="260" height="230" rx="18"/><circle cx="200" cy="300" r="80" fill="none"/><circle cx="200" cy="300" r="60" fill="none"/><rect x="1270" y="205" width="250" height="180" rx="12"/></g>
+<g filter="url(#glow)" transform="translate(800 205)"><path d="M0 -115L112 -58V42L0 125L-112 42V-58Z" fill="#061522" stroke="url(#cyan)" stroke-width="9"/><path d="M-52 -57H62L36 -25H-15V8H45L17 40H-52Z" fill="url(#cyan)"/></g>
+<text x="800" y="420" fill="#f4f8ff" font-family="Arial,Helvetica,sans-serif" font-size="92" font-weight="700" text-anchor="middle" letter-spacing="-3">Fearless<tspan fill="#22cfff">Boost</tspan></text>
+<path d="M300 462H500M1100 462H1300" stroke="#13caff" stroke-width="3"/>
+<text x="800" y="475" fill="#dceaf5" font-family="Arial,Helvetica,sans-serif" font-size="25" text-anchor="middle" letter-spacing="8">SAFE. TRANSPARENT. IN CONTROL.</text>
+</svg>

@@ -86,6 +86,10 @@ FearlessBoost will not silently disable security features, remove personal files
 
 FearlessBoost is planned in two editions: Lite for essential monitoring and user-controlled Windows tools, and AI Edition for additional local AI-assisted analysis. Both editions share the same safety engine, approval flow, and privacy principles. The comparison and full scope are documented in [Lite Edition](docs/LITE_EDITION.md) and [AI Edition](docs/AI_EDITION.md).
 
+## Future feature concepts
+
+Explore the [23 proposed FearlessBoost modules](docs/FEATURE_IDEAS.md), each with a matching interface concept, detailed explanation, user value, and ZERO HARM requirements. These are design proposals, not implemented features.
+
 ## Project status
 
 The images on this page are **design concepts**, not screenshots of a running application. They define the intended layout and visual language for the next private desktop-app rebuild. The feature descriptions explain planned behavior; they do not claim that every feature is already implemented or tested. Source code and executable builds are not published in this repository.

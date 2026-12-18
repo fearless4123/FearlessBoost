@@ -1,3 +1,5 @@
+![FearlessBoost banner](assets/banner.svg)
+
 # FearlessBoost
 
 **Safety-first Windows PC optimization.**

@@ -12,6 +12,8 @@ FearlessBoost is a Windows optimization project built around one simple principl
 
 ## Project at a glance
 
+**Visual direction:** restrained graphite surfaces, cool-white typography, and a single cyan accent. See the [desktop UI redesign specification](docs/UI_REDESIGN.md) for the planned application-wide refresh.
+
 FearlessBoost is planned as a transparent PC performance workspace. The diagrams below explain the product direction; they are **illustrations, not screenshots of implemented features**.
 
 <p align="center">
@@ -119,6 +121,7 @@ The repository currently includes project branding, but **verified original scre
 
 ## Documentation
 
+- [Desktop UI Redesign](docs/UI_REDESIGN.md)
 - [Lite Edition](docs/LITE_EDITION.md)
 - [AI Edition](docs/AI_EDITION.md)
 - [Development Plan](docs/DEVELOPMENT_PLAN.md)

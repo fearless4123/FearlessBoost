@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fearlessboost"
+description = "Reviewed, reversible Windows settings and local monitoring"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+classifiers = ["Private :: Do Not Upload", "Operating System :: Microsoft :: Windows"]
+dynamic = ["version"]
+
+[project.gui-scripts]
+fearlessboost = "fearlessboost.__main__:main"
+
+[tool.setuptools]
+packages = ["fearlessboost", "fearlessboost.core", "fearlessboost.ui"]
+
+[tool.setuptools.dynamic]
+version = { attr = "fearlessboost.__version__" }

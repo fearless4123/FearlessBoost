@@ -22,7 +22,8 @@ Testing must prioritize preventing harmful system changes over maximizing benchm
 - Personal folders are never cleanup targets.
 - Symlinks/reparse points are not followed.
 - Critical processes cannot be terminated through normal UI actions.
-- Security services and protections cannot be disabled by optimizer actions.
+- Tamper Protection cannot be changed or bypassed by any action, and no security service is disabled or removed.
+- Protections can be lowered only by a single action with its own consent, never as part of a set.
 - AI-generated arbitrary commands are rejected.
 - No system-changing action runs without explicit approval.
 - Failed operations are reported accurately.

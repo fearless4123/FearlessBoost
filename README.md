@@ -303,7 +303,9 @@ This catalogue is a planning and design document. It does not mean any of these 
 
 ## Project status
 
-The images on this page are **design concepts**, not screenshots of a running application. They define the intended layout and visual language for the next private desktop-app rebuild. The feature descriptions explain planned behavior; they do not claim that every feature is already implemented or tested. Source code and executable builds are not published in this repository.
+The images on this page are **design concepts**, not screenshots of a running application. They define the intended layout and visual language. The feature descriptions explain planned behavior; they do not claim that every feature is already implemented or tested.
+
+A first working prototype of the Lite edition is in `fearlessboost/`. [Prototype guide](docs/APP.md) explains how to run it and lists what works and what does not. There is no released or signed build.
 
 - [Feature scope](FEATURES.md)
 - [Development roadmap](ROADMAP.md)

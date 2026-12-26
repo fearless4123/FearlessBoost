@@ -89,19 +89,33 @@ def buttons(parent, *specs, **pack) -> list[ttk.Button]:
     return made
 
 
-def table(parent, columns: list[tuple[str, int, str]], height: int = 12) -> ttk.Treeview:
-    """A table from (heading, width, anchor). The first column takes the spare width."""
+def scrolled(parent, area) -> None:
+    """Pack ``area`` with a scrollbar that is shown only when there is something to scroll."""
+    bar = ttk.Scrollbar(parent, command=area.yview)
+
+    def moved(first, last):
+        bar.set(first, last)
+        if float(first) <= 0 and float(last) >= 1:
+            bar.pack_forget()
+        elif not bar.winfo_ismapped():
+            bar.pack(side="right", fill="y", before=area)
+
+    area.configure(yscrollcommand=moved)
+    area.pack(side="left", fill="both", expand=True)
+
+
+def table(parent, columns: list[tuple[str, int, str]]) -> ttk.Treeview:
+    """A table from (heading, width, anchor). It fills the space left by the widgets around it."""
     frame = tk.Frame(parent, bg=CARD, highlightbackground=LINE, highlightthickness=1)
     frame.pack(fill="both", expand=True)
     names = [f"c{i}" for i in range(len(columns))]
-    tree = ttk.Treeview(frame, columns=names, show="headings", height=height, selectmode="browse")
+    tree = ttk.Treeview(frame, columns=names, show="headings", height=3, selectmode="browse")
     for index, (name, (heading, width, anchor)) in enumerate(zip(names, columns)):
         tree.heading(name, text=heading, anchor=anchor)
         tree.column(name, width=width, minwidth=60, anchor=anchor, stretch=index == 0)
-    bar = ttk.Scrollbar(frame, command=tree.yview)
-    tree.configure(yscrollcommand=bar.set)
-    bar.pack(side="right", fill="y")
-    tree.pack(side="left", fill="both", expand=True)
+    rest = sum(width for _, width, _ in columns[1:])
+    tree.bind("<Configure>", lambda event: tree.column(names[0], width=max(120, event.width - rest)))
+    scrolled(frame, tree)
     return tree
 
 
@@ -111,21 +125,13 @@ class Scroll(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent, bg=parent["bg"])
         self.canvas = tk.Canvas(self, bg=parent["bg"], highlightthickness=0)
-        bar = ttk.Scrollbar(self, command=self.canvas.yview)
         self.body = tk.Frame(self.canvas, bg=parent["bg"])
         window = self.canvas.create_window(0, 0, window=self.body, anchor="nw")
 
-        def moved(first, last):
-            bar.set(first, last)
-            if float(first) <= 0 and float(last) >= 1:
-                bar.pack_forget()
-            elif not bar.winfo_ismapped():
-                bar.pack(side="right", fill="y", before=self.canvas)
-
-        self.canvas.configure(yscrollcommand=moved)
         self.body.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(window, width=e.width))
-        self.canvas.pack(side="left", fill="both", expand=True, padx=(0, 8))
+        scrolled(self, self.canvas)
+        self.canvas.pack_configure(padx=(0, 8))
         self.canvas.bind("<Enter>", lambda e: self.canvas.bind_all("<MouseWheel>", self._wheel))
         self.canvas.bind("<Leave>", lambda e: self.canvas.unbind_all("<MouseWheel>"))
         self.canvas.bind("<Destroy>", lambda e: self.canvas.unbind_all("<MouseWheel>"))

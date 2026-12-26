@@ -42,7 +42,7 @@ class StartupTab(Tab):
 
     def build(self):
         self.tree = theme.table(self, [(t("Application"), 260, "w"), (t("Publisher"), 240, "w"),
-                                       (t("Startup state"), 150, "w")], 9)
+                                       (t("Startup state"), 150, "w")])
         self.tree.bind("<<TreeviewSelect>>", lambda event: self._select())
         self.command = text(self, "", SMALL, MUTED, wrap=True, pady=(8, 0))
         self.button, = theme.buttons(self, (t("Review change"), self.review, "Primary.TButton"))
@@ -76,7 +76,7 @@ class ProcessTab(Tab):
 
     def build(self):
         self.tree = theme.table(self, [(t("Process"), 220, "w"), (t("Publisher"), 220, "w"),
-                                       (t("Memory"), 110, "e"), (t("Processor time"), 130, "e")], 11)
+                                       (t("Memory"), 110, "e"), (t("Processor time"), 130, "e")])
         theme.buttons(self, (t("Refresh"), self.load))
         self.load()
 
@@ -226,8 +226,8 @@ class NetworkTab(Tab):
         self.target.bind("<Return>", lambda event: self.start())
         self.state = text(self, "", SMALL, MUTED, pady=8)
         self.tree = theme.table(self, [
-            (t("Time"), 120, "w"), (t("Destination"), 180, "w"), (t("Average"), 110, "e"),
-            (t("Highest"), 110, "e"), (t("Jitter"), 110, "e"), (t("Loss"), 90, "e")], 8)
+            (t("Time"), 110, "w"), (t("Destination"), 170, "w"), (t("Average"), 110, "e"),
+            (t("Highest"), 110, "e"), (t("Jitter"), 110, "e"), (t("Loss"), 90, "e")])
 
     def start(self):
         target = self.target.get().strip()

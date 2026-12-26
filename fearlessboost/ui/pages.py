@@ -313,8 +313,8 @@ class PerformanceLab(Page):
              SMALL, MUTED, pady=(0, 10))
         theme.buttons(self, (t("Import capture"), self.load, "Primary.TButton"), pady=(0, 10))
         self.tree = theme.table(self, [
-            (t("Run"), 200, "w"), (t("Test conditions"), 220, "w"), (t("Run date"), 150, "w"),
-            (t("Average FPS"), 110, "e"), (t("1% Low"), 100, "e"), (t("Frametime"), 110, "e")], 6)
+            (t("Run"), 150, "w"), (t("Test conditions"), 150, "w"), (t("Run date"), 145, "w"),
+            (t("Average FPS"), 100, "e"), (t("1% Low"), 85, "e"), (t("Frametime"), 95, "e")])
         self.tree.configure(selectmode="extended")
         self.tree.bind("<<TreeviewSelect>>", lambda event: self._compare())
         panel = Card(self, t("Comparison"))
@@ -407,7 +407,7 @@ class Activity(Page):
         self.filter.current(0)
         self.filter.pack(anchor="w", pady=(0, 10))
         self.filter.bind("<<ComboboxSelected>>", lambda event: self._fill())
-        self.tree = theme.table(self, [(t("Action"), 430, "w"), (t("Result"), 130, "w"), (t("Time"), 160, "w")], 9)
+        self.tree = theme.table(self, [(t("Action"), 430, "w"), (t("Result"), 130, "w"), (t("Time"), 160, "w")])
         self.tree.bind("<<TreeviewSelect>>", lambda event: self._select())
         self.detail = Card(self)
         self.detail.pack(fill="x", pady=(12, 0))

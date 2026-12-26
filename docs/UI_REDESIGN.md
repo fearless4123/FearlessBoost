@@ -67,4 +67,4 @@ Use the concise premium wording in [UI_COPY.md](UI_COPY.md). Avoid filler, hype,
 
 ## Status
 
-This specification and its six SVG screen concepts are design deliverables. The Python application has not yet been rebuilt to match them. Existing functionality must be inventoried and preserved before UI integration. Public repository contains design documentation only; private source code and executables remain unpublished.
+This specification and its six SVG screen concepts are design deliverables. The public Lite prototype in `fearlessboost/` follows them; see [APP.md](APP.md) for its status. The private prototype has not been rebuilt, and its source code remains unpublished.

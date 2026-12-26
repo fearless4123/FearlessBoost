@@ -3,9 +3,9 @@
 import ast
 from pathlib import Path
 
-from fearlessboost import cleanup
+from fearlessboost import cleanup, guides
 from fearlessboost.catalog import Catalog
-from fearlessboost.ui import pages, tools
+from fearlessboost.ui import optimize, pages, tools
 
 PACKAGE = Path(pages.__file__).resolve().parents[1]
 # Shown through t() from data, not from a literal argument.
@@ -23,6 +23,9 @@ DATA = [
     "The previous value could not be verified.", "Some items were skipped. Review the details.",
     "There is nothing to apply.", "The plan is not the one that was approved.",
     "This action is no longer in the reviewed catalogue.", "Choose an .exe file.",
+    "Installed", "Not installed", "Reviewed settings", "Guides", "Separate consent", "Select recommended",
+    "Select all", "Clear", "Two of the selected settings contradict each other.",
+    "This change needs its own consent.", "No restore point could be created, so nothing was changed.",
     "No frame time column was found. Use a PresentMon CSV capture.",
     "The capture is too short. At least 100 frames are needed.",
 ]
@@ -37,11 +40,13 @@ def collect() -> set[str]:
                           if isinstance(n, ast.Constant) and isinstance(n.value, str)}
     found -= {"detail", "status", "title", "name", "value"}
     for action in Catalog().actions:
-        found |= {action.title, action.summary, action.benefit, action.risk, action.category}
+        found |= {action.title.partition(": ")[0], action.summary, action.benefit, action.risk, action.category}
+    for guide in guides.build(2**34):
+        found |= {guide.title, guide.about, guide.caution, guide.link_label, *guide.steps}
     for title, about, *_ in cleanup.CATEGORIES.values():
         found |= {title, about}
     found |= {label for label, _ in pages.RISK.values()} | set(pages.RESTART.values())
-    for module in (pages, tools):
+    for module in (optimize, pages, tools):
         for item in vars(module).values():
             if isinstance(item, type):
                 found |= {getattr(item, key, "") for key in ("title", "subtitle", "note")

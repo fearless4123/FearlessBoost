@@ -33,7 +33,10 @@ def command(options, engine: core.Engine) -> int:
         print(f"[{entry['status']}] {entry['title']} {entry.get('detail', '')}")
         return 0 if entry["status"] == core.REVERTED else 1
 
-    actions = [engine.catalog.get(name) for name in options.actions] or engine.catalog.actions
+    if options.actions == ["recommended"]:
+        actions = engine.catalog.tier("recommended")
+    else:
+        actions = [engine.catalog.get(name) for name in options.actions] or engine.catalog.actions
     if None in actions:
         raise core.PolicyError(f"Unknown action: {options.actions[actions.index(None)]}")
     plan = engine.plan(WindowsSystem(), actions)
@@ -43,10 +46,15 @@ def command(options, engine: core.Engine) -> int:
     if not plan.ready:
         print("There is nothing to apply.")
         return 1
+    risky = next((i.action for i in plan.ready if i.action.tier == "risky"), None)
+    consent = ""
+    if risky:
+        print(f"Warning. {risky.risk}")
+        consent = input(f"Type {risky.id} to accept this risk: ").strip()
     if input("Apply these changes? Type yes to continue: ").strip().lower() != "yes":
         print("Cancelled. Nothing was changed.")
         return 1
-    session = engine.apply(WindowsSystem(allow_writes=True), plan, plan.fingerprint)
+    session = engine.apply(WindowsSystem(allow_writes=True), plan, plan.fingerprint, consent, options.restore_point)
     for entry in session["entries"]:
         print(f"[{entry['status']}] {entry['title']} {entry.get('detail', '')}")
     return 0 if all(e["status"] == core.COMPLETED for e in session["entries"]) else 1
@@ -58,7 +66,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--session-user", default="", help=argparse.SUPPRESS)
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("plan", help="show what would change, read-only").add_argument("actions", nargs="*")
-    commands.add_parser("apply", help="show the plan, ask, then apply it").add_argument("actions", nargs="+")
+    apply = commands.add_parser("apply", help="show the plan, ask, then apply it")
+    apply.add_argument("actions", nargs="+", help="action identifiers, or: recommended")
+    apply.add_argument("--restore-point", action="store_true", help="create a Windows restore point first")
     commands.add_parser("history", help="list recorded changes")
     undo = commands.add_parser("undo", help="restore the previous values of one recorded action")
     undo.add_argument("session")

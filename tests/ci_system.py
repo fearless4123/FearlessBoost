@@ -19,6 +19,11 @@ if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("FEARLESSBOOST_S
     sys.exit("This script changes Windows settings and only runs on the CI machine.")
 
 
+# Windows may refuse these. Then the app has to say so and leave the previous state.
+MAY_REFUSE = ("risky.edge_remove", "risky.defender_cloud_off", "risky.defender_pua_off", "risky.defender_tasks_off",
+              "graphics.visual_c", "graphics.directx")
+
+
 def state(system, action) -> dict:
     return {step.key: (step, step.read(system)) for step in action.steps(system)}
 
@@ -38,20 +43,27 @@ def main() -> int:
             print(f"SKIP  {action.id}: {item.status} {item.reason}")
             continue
         before = state(system, action)
-        entry = engine.apply(system, plan, plan.fingerprint)["entries"][0]
+        consent = action.id if action.tier == "risky" else ""
+        entry = engine.apply(system, plan, plan.fingerprint, consent)["entries"][0]
         undone = engine.undo(system, engine.history.all()[0]["id"], 0) if engine.can_undo(entry) else entry
+        system.refresh()
         good = entry["status"] == core.COMPLETED or undone["status"] == core.REVERTED
         time.sleep(1)  # give Windows a moment to write a value back, as it did for startup flags
         after = state(system, action)
         for key, (step, value) in before.items():
-            if key not in after or not step.same(after[key][1], value):
+            if entry["status"] == core.COMPLETED and not step.reversible:
+                same = step.satisfied(step.read(system))
+            else:
+                same = key in after and step.same(after[key][1], value)
+            if not same:
                 good = False
                 print(f"      {key}\n        before {value}\n        after  {after.get(key, ('', 'gone'))[1]}")
-        failures += not good
-        print(f"{'PASS' if good else 'FAIL'}  {action.id}: {undone['status']} {undone.get('detail', '')}")
+        refused = entry["status"] == core.FAILED and action.id in MAY_REFUSE
+        failures += not good and not refused
+        print(f"{'PASS' if good else 'REFUSED' if refused else 'FAIL'}  {action.id}: {undone['status']} {undone.get('detail', '')}")
         for step in undone["steps"]:
-            if step.get("detail"):
-                print(f"      {step['label']}: {step['detail']}")
+            if step.get("detail") or not good and step["status"] != core.REVERTED:
+                print(f"      {step['label']}: {step['status']} {step.get('detail', '')}")
     system.reg_delete_value("HKCU", startup.RUN, "FearlessBoostTest")
     return 1 if failures else 0
 

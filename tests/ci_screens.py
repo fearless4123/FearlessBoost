@@ -50,15 +50,18 @@ def main() -> int:
         for name, _ in NAV:
             app.show(name)
             shot(f"{language}-{name.lower().replace(' ', '-')}")
-            if name == "Tools":
-                for index in range(1, 5):
+            if name in ("Tools", "Optimize"):
+                for index in range(1, app.page.book.index("end")):
                     app.page.book.select(index)
-                    shot(f"{language}-tools-{index}")
-        app.review(app.engine.catalog.actions)
-        shot(f"{language}-review")
-        for child in app.winfo_children():
-            if child.winfo_class() == "Toplevel":
-                child.destroy()
+                    shot(f"{language}-{name.lower()}-{index}")
+        for name, actions in (("review", app.engine.catalog.tier("recommended")),
+                              ("consent", [app.engine.catalog.get("risky.smartscreen_off")])):
+            app.review(actions)
+            wait(5)
+            shot(f"{language}-{name}")
+            for child in app.winfo_children():
+                if child.winfo_class() == "Toplevel":
+                    child.destroy()
     for error in errors:
         print("ERROR", error)
     app.destroy()

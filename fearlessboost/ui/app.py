@@ -19,11 +19,11 @@ from ..games import Library
 from ..i18n import t
 from ..perflab import Runs
 from ..settings import Settings
-from . import pages, theme, tools
+from . import optimize, pages, theme, tools
 from .theme import BG, HEAD, LINE, MUTED, RAIL, SMALL, SOFT, TITLE, WARN, text
 
 NAV = [
-    ("Overview", pages.Overview), ("My PC", pages.MyPc), ("Optimize", pages.Optimize),
+    ("Overview", pages.Overview), ("My PC", pages.MyPc), ("Optimize", optimize.Optimize),
     ("Games", pages.Games), ("Tools", tools.Tools), ("Performance Lab", pages.PerformanceLab),
     ("AI Assistant", pages.Assistant), ("History", pages.Activity), ("Settings", pages.Preferences),
 ]
@@ -128,8 +128,21 @@ class App(tk.Tk):
         """Read the current values, show the exact change and ask for approval."""
         self.run(lambda: self.engine.plan(self.system, actions), lambda plan: Review(self, plan, after))
 
-    def apply(self, plan: core.Plan, approved: str, after=None) -> None:
+    def apply(self, plan: core.Plan, approved: str, after=None, **options) -> None:
+        wait = tk.Toplevel(self, bg=BG, padx=36, pady=26)
+        wait.title("FearlessBoost")
+        wait.transient(self)
+        wait.protocol("WM_DELETE_WINDOW", lambda: None)  # a running change cannot be cancelled halfway
+        text(wait, t("Applying the approved changes…"), HEAD)
+        text(wait, t("Do not turn off the computer."), color=SOFT, pady=(4, 0))
+        wait.grab_set()
+
+        def failed(error):
+            wait.destroy()
+            self.error(error)
+
         def finished(session):
+            wait.destroy()
             states = {entry["status"] for entry in session["entries"]}
             if states == {core.COMPLETED}:
                 message = t("Change applied and verified.")
@@ -145,7 +158,7 @@ class App(tk.Tk):
             messagebox.showinfo("FearlessBoost", message, parent=self)
             (after or (lambda: self.show("History")))()
 
-        self.run(lambda: self.engine.apply(self._writer(), plan, approved), finished)
+        self.run(lambda: self.engine.apply(self._writer(), plan, approved, **options), finished, failed)
 
     def undo(self, session_id: str, index: int, after) -> None:
         self.run(lambda: self.engine.undo(self._writer(), session_id, index), lambda entry: after(entry))
@@ -185,8 +198,17 @@ class Review(tk.Toplevel):
         scroll.pack(fill="both", expand=True)
         for item in plan.items:
             self._item(scroll.body, item)
-        if not plan.ready:
-            self.confirm.state(["disabled"])
+        self.risky = next((i.action.id for i in plan.ready if i.action.tier == "risky"), "")
+        self.agreed, self.point = tk.BooleanVar(self), tk.BooleanVar(self)
+        if plan.ready and app.admin:
+            self.point.set(any(i.action.risk_level != "low" for i in plan.ready))
+            ttk.Checkbutton(bar, text=t("Create a restore point first"), variable=self.point,
+                            style="Bar.TCheckbutton").pack(side="left")
+        if self.risky:
+            consent = ttk.Checkbutton(self, text=t("I have read the risk above and want this change anyway."),
+                                      variable=self.agreed, command=self._allow, style="Bar.TCheckbutton")
+            consent.pack(side="bottom", anchor="w", pady=(12, 0), before=scroll)
+        self._allow()
         self.bind("<Escape>", lambda event: self.destroy())
         self.grab_set()
         self.confirm.focus_set()
@@ -213,9 +235,14 @@ class Review(tk.Toplevel):
             text(card, t("and {count} more", count=len(item.changes) - 40), SMALL, MUTED)
         pages.facts(card, action, reversible=all(c.step.reversible for c in item.changes))
 
+    def _allow(self) -> None:
+        allowed = self.plan.ready and (self.agreed.get() or not self.risky)
+        self.confirm.state(["!disabled" if allowed else "disabled"])
+
     def accept(self) -> None:
         self.destroy()
-        self.app.apply(self.plan, self.approved, self.after_apply)
+        self.app.apply(self.plan, self.approved, self.after_apply, consent=self.risky,
+                       restore_point=self.point.get())
 
 
 def main(session_user: str = "") -> int:

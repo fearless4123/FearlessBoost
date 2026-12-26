@@ -1,5 +1,7 @@
 """In-memory Windows. Tests never read or change the computer they run on."""
 
+import copy
+
 from fearlessboost.core.system import SystemCallFailed, WriteBlocked
 
 
@@ -13,6 +15,44 @@ class FakeSystem:
         self.writes: list[tuple] = []
         self.fail_on: str | None = None  # name of a registry value whose write fails
         self.ignore: str | None = None  # name of a registry value Windows silently keeps
+
+        self.packages: dict[str, bool] = {}
+        self.nics: dict[str, dict[str, bool]] = {}
+        self.defender = {"MAPSReporting": 2, "SubmitSamplesConsent": 1, "PUAProtection": 1}
+        self.scheduled = {"Windows Defender Scheduled Scan": True, "Windows Defender Cleanup": True}
+        self.files: set[str] = set()
+        self.edge, self.tamper_protection, self.restore_points = True, False, True
+
+    @classmethod
+    def with_hardware(cls):
+        """A Windows 11 computer with the devices and apps the reviewed settings look for."""
+        from fearlessboost import reviewed
+        system = cls()
+        control = reviewed.CONTROL + "\\Class\\"
+        for path, name, value in (
+                (r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", "26100"),
+                (control + reviewed.NETWORK_CLASS + r"\0001", "ComponentId", r"PCI\VEN_8086"),
+                (control + reviewed.NETWORK_CLASS + r"\0001", "*EEE", "1"),
+                (control + reviewed.NETWORK_CLASS + r"\0002", "ComponentId", "ms_wan"),
+                (control + reviewed.NETWORK_CLASS + r"\0002", "*EEE", "1"),
+                (control + reviewed.DISPLAY_CLASS + r"\0000", "ProviderName", "NVIDIA"),
+                (reviewed.ENUM + r"\PCI\VEN_10DE\1", "ClassGUID", reviewed.DISPLAY_CLASS),
+                (r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{a}", "DhcpIPAddress", "192.0.2.5")):
+            system.put("HKLM", path, name, "REG_SZ", value)
+        device = reviewed.ENUM + r"\USB\VID_1\1\Device Parameters"
+        system.put("HKLM", device, "EnhancedPowerManagementEnabled", "REG_DWORD", 1)
+        system.put("HKLM", device, "SelectiveSuspendEnabled", "REG_BINARY", "01")
+        system.packages = dict.fromkeys([*reviewed.APPS.values(), "Microsoft.XboxGamingOverlay",
+                                         "Microsoft.DesktopAppInstaller", "Microsoft.WindowsStore",
+                                         "Microsoft.VisualStudioCode", "Microsoft.ScreenSketch"], True)
+        system.nics = {"Ethernet": {"ms_tcpip": True, "ms_tcpip6": True, "ms_server": True}}
+        return system
+
+    def snapshot(self):
+        return copy.deepcopy((self.registry, self.plans, self.active, self.nics, self.defender, self.scheduled))
+
+    def refresh(self):
+        pass
 
     def _write(self, *what):
         if not self.writable:
@@ -70,6 +110,72 @@ class FakeSystem:
         if guid not in self.plans:
             raise SystemCallFailed("unknown plan")
         self.active = guid
+
+    def power_duplicate(self, source, target, name):
+        self._write("power_copy", target)
+        self.plans[target] = name
+
+    def power_set_ac(self, plan, group, setting, value):
+        self._write("power_value", plan, setting, value)
+
+    def power_delete(self, guid):
+        self._write("power_delete", guid)
+        del self.plans[guid]
+
+    def apps(self):
+        return dict(self.packages)
+
+    def app_remove(self, name):
+        self._write("app", name)
+        del self.packages[name]
+
+    def winget_available(self):
+        return "Microsoft.DesktopAppInstaller" in self.packages
+
+    def winget_install(self, package):
+        self._write("winget", package)
+        if package == "Microsoft.DirectX":
+            self.files.add("d3dx9_43.dll")
+            return
+        _, _, year, arch = package.split(".")
+        self.put("HKLM", rf"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{package}", "DisplayName", "REG_SZ",
+                 f"Microsoft Visual C++ {year.rstrip('+')} Redistributable ({arch})")
+
+    def file_exists(self, path):
+        return path.rsplit("\\", 1)[-1].rsplit("/", 1)[-1] in self.files
+
+    def edge_installer(self):
+        return "setup.exe" if self.edge else ""
+
+    def edge_uninstall(self):
+        self._write("edge")
+        self.edge = False
+
+    def bindings(self):
+        return copy.deepcopy(self.nics)
+
+    def binding_set(self, adapter, component, enabled):
+        self._write("binding", adapter, component)
+        self.nics[adapter][component] = enabled
+
+    def defender_get(self, name):
+        return self.defender[name]
+
+    def defender_set(self, name, value):
+        self._write("defender", name)
+        if not self.tamper_protection:
+            self.defender[name] = value
+
+    def tasks(self, folder):
+        return dict(self.scheduled)
+
+    def task_set(self, folder, name, enabled):
+        self._write("task", name)
+        self.scheduled[name] = enabled
+
+    def restore_point(self):
+        if not self.restore_points:
+            raise SystemCallFailed("System Protection is off")
 
     def is_admin(self):
         return self.admin

@@ -1,6 +1,9 @@
 """Turkish interface text. tests/test_interface.py fails when an entry is missing."""
 
+from .i18n_tr_reviewed import REVIEWED
+
 TURKISH = {
+    **REVIEWED,
     # Navigation and shared words
     "Overview": "Genel bakış",
     "My PC": "Bilgisayarım",

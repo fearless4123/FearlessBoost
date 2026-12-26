@@ -8,6 +8,8 @@ after the user approved a plan. Tests replace the whole class with an in-memory 
 from __future__ import annotations
 
 import ctypes
+import glob
+import json
 import os
 import re
 import subprocess
@@ -37,19 +39,25 @@ def system32(name: str) -> str:
     return os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", name)
 
 
-def run_tool(args: list[str], timeout: int = 60) -> str:
+APP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-]{2,79}")
+WINGET_ID = re.compile(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9+]+)+")
+DEFENDER_SETTINGS = ("MAPSReporting", "SubmitSamplesConsent", "PUAProtection")
+
+
+def run_tool(args: list[str], timeout: int = 60, env: dict | None = None, encoding: str = "") -> str:
     """Run a fixed argument list without a shell and return its text output."""
     try:
         done = subprocess.run(
             args,
             capture_output=True,
             timeout=timeout,
+            env=env,
             creationflags=CREATE_NO_WINDOW if sys.platform == "win32" else 0,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         raise SystemCallFailed(f"{os.path.basename(args[0])}: {error}") from error
-    encoding = f"cp{ctypes.windll.kernel32.GetOEMCP()}" if sys.platform == "win32" else "utf-8"
+    encoding = encoding or f"cp{ctypes.windll.kernel32.GetOEMCP()}" if sys.platform == "win32" else "utf-8"
     out = done.stdout.decode(encoding, "replace")
     if done.returncode != 0:
         detail = (done.stderr.decode(encoding, "replace") or out).strip()
@@ -57,9 +65,37 @@ def run_tool(args: list[str], timeout: int = 60) -> str:
     return out
 
 
+def powershell(script: str, timeout: int = 90, **values: str) -> str:
+    """Run a fixed script. Values travel as environment variables, so they are never parsed as code."""
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}  # PowerShell 7 paths break 5.1
+    env.update({f"FB_{name}": value for name, value in values.items()})
+    setup = ("$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; "
+             "[Console]::OutputEncoding=[Text.Encoding]::UTF8; ")
+    program = system32(r"WindowsPowerShell\v1.0\powershell.exe")
+    return run_tool([program, "-NoProfile", "-NonInteractive", "-Command", setup + script], timeout, env, "utf-8")
+
+
 class WindowsSystem:
     def __init__(self, allow_writes: bool = False):
         self._allow_writes = allow_writes
+        self._cache: dict[str, object] = {}
+
+    def refresh(self) -> None:
+        """Forget slow readings. Called before every plan and after every write that uses PowerShell."""
+        self._cache = {}
+
+    def _query(self, script: str):
+        cache = self._cache
+        if script not in cache:
+            cache[script] = json.loads(powershell(script) or "null")
+        return cache[script]
+
+    def _change(self, script: str, timeout: int = 180, **values: str) -> None:
+        self._need_write()
+        try:
+            powershell(script, timeout, **values)
+        finally:
+            self.refresh()
 
     def _need_write(self) -> None:
         if not self._allow_writes:
@@ -161,6 +197,118 @@ class WindowsSystem:
         if not GUID.fullmatch(guid):
             raise ValueError("Invalid power plan identifier")
         run_tool([system32("powercfg.exe"), "/setactive", guid])
+
+    def power_duplicate(self, source: str, target: str, name: str) -> None:
+        self._need_write()
+        if not (GUID.fullmatch(source) and GUID.fullmatch(target)):
+            raise ValueError("Invalid power plan identifier")
+        run_tool([system32("powercfg.exe"), "/duplicatescheme", source, target])
+        run_tool([system32("powercfg.exe"), "/changename", target, name])
+
+    def power_set_ac(self, plan: str, group: str, setting: str, value: int) -> None:
+        self._need_write()
+        if not all(GUID.fullmatch(g) for g in (plan, group, setting)):
+            raise ValueError("Invalid power plan identifier")
+        run_tool([system32("powercfg.exe"), "/setacvalueindex", plan, group, setting, str(int(value))])
+
+    def power_delete(self, guid: str) -> None:
+        self._need_write()
+        if not GUID.fullmatch(guid):
+            raise ValueError("Invalid power plan identifier")
+        run_tool([system32("powercfg.exe"), "/delete", guid])
+
+    # -- apps and components ------------------------------------------------------
+
+    def apps(self) -> dict[str, bool]:
+        """Store apps of this user as {package name: can be removed}."""
+        rows = self._query("ConvertTo-Json -Compress @(Get-AppxPackage | Where-Object {-not $_.IsFramework} | "
+                           "Select-Object Name, @{n='Free'; e={-not $_.NonRemovable}})")
+        return {row["Name"]: row["Free"] for row in rows or []}
+
+    def app_remove(self, name: str) -> None:
+        if not APP_NAME.fullmatch(name):
+            raise ValueError("Invalid app name")
+        self._change("Get-AppxPackage -Name $env:FB_NAME | Remove-AppxPackage", NAME=name)
+
+    def winget_available(self) -> bool:
+        return "Microsoft.DesktopAppInstaller" in self.apps()
+
+    def winget_install(self, package: str) -> None:
+        if not WINGET_ID.fullmatch(package):
+            raise ValueError("Invalid package identifier")
+        # The copy in Program Files, not the alias in the user profile that any program could replace.
+        self._change("$folder = (Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation; "
+                     "& (Join-Path $folder 'winget.exe') install --id $env:FB_ID --exact --source winget --silent "
+                     "--accept-package-agreements --accept-source-agreements --disable-interactivity; "
+                     "exit $LASTEXITCODE", timeout=900, ID=package)
+
+    def edge_installer(self) -> str:
+        """Setup program of the installed Edge, or an empty string."""
+        root = os.path.join(os.environ.get("ProgramFiles(x86)", ""), r"Microsoft\Edge\Application")
+        found = glob.glob(os.path.join(glob.escape(root), "*", "Installer", "setup.exe"))
+        return found[-1] if found and os.path.isfile(os.path.join(root, "msedge.exe")) else ""
+
+    def edge_uninstall(self) -> None:
+        self._need_write()
+        try:
+            run_tool([self.edge_installer(), "--uninstall", "--system-level", "--force-uninstall",
+                      "--verbose-logging"], timeout=180)
+        except SystemCallFailed:
+            pass  # Setup also returns a non-zero code on success. The step verifies the result.
+
+    def file_exists(self, path: str) -> bool:
+        return os.path.isfile(path)
+
+    # -- network, Defender preferences, scheduled tasks ----------------------------
+
+    def bindings(self) -> dict[str, dict[str, bool]]:
+        """Network components as {adapter: {component: enabled}}."""
+        rows = self._query("ConvertTo-Json -Compress @(Get-NetAdapterBinding | Select-Object Name, ComponentID, "
+                           "@{n='On'; e={[bool]$_.Enabled}})")
+        found: dict[str, dict[str, bool]] = {}
+        for row in rows or []:
+            found.setdefault(row["Name"], {})[row["ComponentID"]] = row["On"]
+        return found
+
+    def binding_set(self, adapter: str, component: str, enabled: bool) -> None:
+        if not re.fullmatch(r"[a-z0-9_]+", component) or adapter not in self.bindings():
+            raise ValueError("Unknown network component")
+        self._change("Get-NetAdapterBinding -ComponentID $env:FB_PART | Where-Object Name -eq $env:FB_NIC | "
+                     "Set-NetAdapterBinding -Enabled ($env:FB_ON -eq '1')",
+                     PART=component, NIC=adapter, ON="1" if enabled else "0")
+
+    def defender_get(self, name: str) -> int:
+        rows = self._query("Get-MpPreference | Select-Object MAPSReporting, SubmitSamplesConsent, PUAProtection | "
+                           "ConvertTo-Json -Compress")
+        return int(rows[name])
+
+    def defender_set(self, name: str, value: int) -> None:
+        if name not in DEFENDER_SETTINGS:
+            raise ValueError("Unknown Defender preference")
+        self._change("$change = @{$env:FB_NAME = [int]$env:FB_VALUE}; Set-MpPreference @change",
+                     NAME=name, VALUE=str(int(value)))
+
+    def tasks(self, folder: str) -> dict[str, bool]:
+        """Scheduled tasks of one folder as {name: enabled}."""
+        if not re.fullmatch(r"\\[A-Za-z \\]+\\", folder):
+            raise ValueError("Invalid task folder")
+        rows = self._query(f"ConvertTo-Json -Compress @(Get-ScheduledTask -TaskPath '{folder}' | Select-Object "
+                           "TaskName, @{n='On'; e={[bool]$_.Settings.Enabled}})")
+        return {row["TaskName"]: row["On"] for row in rows or []}
+
+    def task_set(self, folder: str, name: str, enabled: bool) -> None:
+        if name not in self.tasks(folder):
+            raise ValueError("Unknown scheduled task")
+        verb = "Enable" if enabled else "Disable"
+        self._change(f"{verb}-ScheduledTask -TaskPath $env:FB_FOLDER -TaskName $env:FB_NAME | Out-Null",
+                     FOLDER=folder, NAME=name)
+
+    def restore_point(self) -> None:
+        """Create a restore point. Windows keeps at most one per day, so a recent one also counts."""
+        self._change("Checkpoint-Computer -Description 'FearlessBoost' -RestorePointType MODIFY_SETTINGS "
+                     "-WarningAction SilentlyContinue; $last = Get-ComputerRestorePoint | Select-Object -Last 1; "
+                     "if (-not $last -or $last.ConvertToDateTime($last.CreationTime) -lt (Get-Date).AddDays(-1)) "
+                     "{ throw 'Windows did not create a restore point.' }", timeout=300)
 
     # -- session ------------------------------------------------------------------
 

@@ -37,6 +37,8 @@ def apply(root: tk.Tk) -> None:
                     indicatorforeground=ACCENT, indicatorsize=16, indicatormargin=(0, 0, 8, 0))
     style.map("TCheckbutton", background=[("active", CARD)], foreground=[("disabled", MUTED)],
               indicatorbackground=[("disabled", BG)])
+    style.configure("Bar.TCheckbutton", background=BG)
+    style.map("Bar.TCheckbutton", background=[("active", BG)])
     style.configure("TEntry", fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, padding=6)
     style.configure("TCombobox", fieldbackground=FIELD, background=CARD, foreground=TEXT,
                     arrowcolor=SOFT, padding=5)

@@ -63,6 +63,7 @@ class Engine:
     # -- preview ------------------------------------------------------------------
 
     def plan(self, system, actions: list[Action]) -> Plan:
+        system.refresh()
         admin = system.is_admin()
         return Plan([self._inspect(system, action, admin) for action in actions])
 
@@ -82,8 +83,11 @@ class Engine:
 
     # -- apply --------------------------------------------------------------------
 
-    def apply(self, system, plan: Plan, approved: str) -> dict:
-        """Apply a plan the user has approved. ``approved`` is the fingerprint they saw."""
+    def apply(self, system, plan: Plan, approved: str, consent: str = "", restore_point: bool = False) -> dict:
+        """Apply a plan the user has approved. ``approved`` is the fingerprint they saw.
+
+        ``consent`` is the identifier of a risky action the user agreed to separately.
+        """
         if not plan.ready:
             raise PolicyError("There is nothing to apply.")
         if approved != plan.fingerprint:
@@ -92,6 +96,17 @@ class Engine:
             known = self.catalog.get(item.action.id, item.action.params)
             if known is None or known.version != item.action.version:
                 raise PolicyError(f"Not in the reviewed catalogue: {item.action.id}")
+        ready = {item.action.id: item.action for item in plan.ready}
+        for action in ready.values():
+            if set(action.conflicts) & set(ready):
+                raise PolicyError("Two of the selected settings contradict each other.")
+            if action.tier == "risky" and (len(ready) > 1 or consent != action.id):
+                raise PolicyError("This change needs its own consent.")
+        if restore_point:
+            try:
+                system.restore_point()
+            except Exception as error:  # noqa: BLE001 - without the safety net, stop before any change
+                raise PolicyError("No restore point could be created, so nothing was changed.") from error
 
         entries = [
             {

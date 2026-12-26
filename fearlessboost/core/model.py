@@ -54,6 +54,7 @@ class RegistryStep(Step):
     name: str
     type: str
     value: object
+    accept: tuple = ()  # values that already do the same or more
 
     kind = "registry"
 
@@ -87,6 +88,9 @@ class RegistryStep(Step):
         for depth in range(len(parts), state.get("missing_from", len(parts) + 1) - 1, -1):
             if not system.reg_delete_empty_key(self.hive, "\\".join(parts[:depth])):
                 break
+
+    def satisfied(self, state: State) -> bool:
+        return self.same(state, self.desired) or state["exists"] and state["value"] in self.accept
 
     def same(self, left: State, right: State) -> bool:
         fields = ("exists", "type", "value")
@@ -151,6 +155,10 @@ class Action:
     steps: Callable[[object], list[Step]]
     version: int = 1
     risk_level: str = "low"  # low, medium, high
+    # "recommended": part of the suggested set. "optional": the user picks it.
+    # "risky": lowers protection or removes much; only alone and with a separate consent.
+    tier: str = "recommended"
+    conflicts: tuple[str, ...] = ()  # actions that must not be in the same plan
     requires_admin: bool = False
     restart: str = ""  # "", "sign-in" or "restart"
     params: dict = field(default_factory=dict)

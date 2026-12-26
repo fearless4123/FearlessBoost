@@ -97,7 +97,7 @@ class Overview(Page):
         self.cards["Storage"][0]["text"] = os.environ.get("SystemDrive", "C:")
 
     def _advice(self):
-        plan = self.app.engine.plan(self.app.system, self.app.engine.catalog.actions)
+        plan = self.app.engine.plan(self.app.system, self.app.engine.catalog.tier("recommended"))
         return [i for i in plan.items if i.status in (core.READY, core.NEEDS_ADMIN)]
 
     def _show_advice(self, items):
@@ -153,63 +153,6 @@ class MyPc(Page):
             tk.Label(row, text=t(name), width=22, anchor="nw", bg=CARD, fg=MUTED).pack(side="left", anchor="n")
             tk.Label(row, text=value or t("Unknown"), anchor="w", justify="left", bg=CARD,
                      fg=theme.TEXT).pack(side="left", fill="x")
-
-
-class Optimize(Page):
-    title, subtitle = "Optimize", "Reviewed settings. Nothing changes until you approve it."
-
-    def build(self):
-        self.chosen: dict[str, tk.BooleanVar] = {}
-        bar = tk.Frame(self, bg=BG)
-        bar.pack(side="bottom", fill="x", pady=(12, 0))
-        self.go = ttk.Button(bar, text=t("Review change"), style="Primary.TButton", command=self.review)
-        self.go.pack(side="right")
-        self.go.state(["disabled"])
-        self.count = tk.Label(bar, bg=BG, fg=SOFT, text="")
-        self.count.pack(side="right", padx=14)
-        self.scroll = theme.Scroll(self)
-        self.scroll.pack(fill="both", expand=True)
-        self.wait = text(self.scroll.body, t("Checking system…"), color=SOFT)
-        self.app.run(lambda: self.app.engine.plan(self.app.system, self.app.engine.catalog.actions), self._show)
-
-    def _show(self, plan):
-        self.wait.destroy()
-        category = None
-        for item in plan.items:
-            if item.action.category != category:
-                category = item.action.category
-                text(self.scroll.body, t(category), HEAD, pady=(6, 8))
-            self._row(item)
-        self._update()
-
-    def _row(self, item):
-        action = item.action
-        card = Card(self.scroll.body, padding=16)
-        card.pack(fill="x", pady=(0, 10))
-        value = tk.BooleanVar(self)
-        box = ttk.Checkbutton(card, text=translate_title(action.title), variable=value, command=self._update)
-        box.pack(anchor="w")
-        state = {core.READY: ("Can be changed", SOFT), core.ALREADY: ("Already set", GOOD),
-                 core.UNAVAILABLE: ("Not available on this system", MUTED),
-                 core.NEEDS_ADMIN: ("Administrator permission required", WARN)}[item.status]
-        text(card, t(state[0]), SMALL, state[1])
-        text(card, t(action.summary), color=SOFT, wrap=True, pady=(4, 0))
-        if item.status in (core.READY, core.NEEDS_ADMIN):
-            self.chosen[action.id] = value
-            facts(card, action, all(c.step.reversible for c in item.changes))
-        else:
-            box.state(["disabled"])
-
-    def selected(self):
-        return [a for a in self.app.engine.catalog.actions if a.id in self.chosen and self.chosen[a.id].get()]
-
-    def _update(self):
-        picked = len(self.selected())
-        self.count["text"] = t("{count} selected", count=picked)
-        self.go.state(["!disabled" if picked else "disabled"])
-
-    def review(self):
-        self.app.review(self.selected())
 
 
 class Games(Page):
@@ -291,7 +234,7 @@ class Games(Page):
 
         theme.buttons(window, (t("Save profile"), save, "Primary.TButton"), (t("Cancel"), window.destroy),
                       side="bottom")
-        actions = self.app.engine.catalog.actions
+        actions = self.app.engine.catalog.tier("recommended", "optional")
         area = theme.Scroll(window)
         area.canvas.configure(height=min(420, 40 * len(actions) + 20), width=560)
         area.pack(fill="both", expand=True)
@@ -458,6 +401,10 @@ class Activity(Page):
     def _value(state):
         if state.get("exists") is False:
             return t("not set")
+        if "installed" in state:
+            return t("Installed") if state["installed"] else t("Not installed")
+        if "enabled" in state:
+            return t("Enabled") if state["enabled"] else t("Disabled")
         value = state.get("name", state.get("value", state))
         return '""' if value == "" else str(value)
 

@@ -26,6 +26,7 @@ def state(system, action) -> dict:
 def main() -> int:
     system = WindowsSystem(allow_writes=True)
     system.reg_set("HKCU", startup.RUN, "FearlessBoostTest", "REG_SZ", r"C:\Windows\notepad.exe")
+    system.power_activate("381b4222-f694-41f0-9685-ff5bb260df2e")  # these machines start on High performance
     engine = core.Engine(Catalog(), History(Path(tempfile.mkdtemp())))
     actions = [*engine.catalog.actions,
                startup.action({"source": "user", "name": "FearlessBoostTest", "enable": False})]

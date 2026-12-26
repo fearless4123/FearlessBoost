@@ -313,8 +313,8 @@ class PerformanceLab(Page):
              SMALL, MUTED, pady=(0, 10))
         theme.buttons(self, (t("Import capture"), self.load, "Primary.TButton"), pady=(0, 10))
         self.tree = theme.table(self, [
-            (t("Run"), 150, "w"), (t("Test conditions"), 150, "w"), (t("Run date"), 145, "w"),
-            (t("Average FPS"), 100, "e"), (t("1% Low"), 85, "e"), (t("Frametime"), 95, "e")])
+            (t("Run"), 150, "w"), (t("Test conditions"), 130, "w"), (t("Run date"), 145, "w"),
+            (t("Average FPS"), 100, "e"), (t("1% Low"), 110, "e"), (t("Frametime"), 95, "e")])
         self.tree.configure(selectmode="extended")
         self.tree.bind("<<TreeviewSelect>>", lambda event: self._compare())
         panel = Card(self, t("Comparison"))

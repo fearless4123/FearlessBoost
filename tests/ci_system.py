@@ -4,6 +4,7 @@ Not collected by unittest. Refuses to run unless the workflow explicitly allows 
 """
 
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -13,7 +14,7 @@ from fearlessboost import startup
 from fearlessboost.catalog import Catalog
 from fearlessboost.core import engine as core
 from fearlessboost.core.audit import History
-from fearlessboost.core.system import WindowsSystem
+from fearlessboost.core.system import WindowsSystem, system32
 
 if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("FEARLESSBOOST_SYSTEM_TESTS") != "1":
     sys.exit("This script changes Windows settings and only runs on the CI machine.")
@@ -36,7 +37,13 @@ def main() -> int:
     actions = [*engine.catalog.actions,
                startup.action({"source": "user", "name": "FearlessBoostTest", "enable": False})]
     failures = 0
+    rules = ""
     for action in actions:
+        if action.id == "games.process_lasso_cs2" and system.lasso_path():
+            # Setup leaves the window open. A person exits it from the tray icon.
+            subprocess.run([system32("taskkill.exe"), "/f", "/im", "ProcessLasso.exe"], check=False)
+            time.sleep(5)
+            rules = system.lasso_config()
         plan = engine.plan(system, [action])
         item = plan.items[0]
         if item.status != core.READY:
@@ -64,7 +71,10 @@ def main() -> int:
         for step in undone["steps"]:
             if step.get("detail") or not good and step["status"] != core.REVERTED:
                 print(f"      {step['label']}: {step['status']} {step.get('detail', '')}")
-    print("Process Lasso configuration:", system.lasso_path() or "none")
+    if rules:
+        missing = [line for line in rules.splitlines() if line not in system.lasso_config().splitlines()]
+        print("Process Lasso configuration:", system.lasso_path(), "changed lines:", missing)
+        failures += bool(missing)
     system.reg_delete_value("HKCU", startup.RUN, "FearlessBoostTest")
     return 1 if failures else 0
 

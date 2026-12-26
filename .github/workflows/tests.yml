@@ -17,8 +17,8 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Unit and safety tests (simulated Windows)
@@ -30,8 +30,9 @@ jobs:
           FEARLESSBOOST_SYSTEM_TESTS: "1"
         run: python -m tests.ci_system
       - name: Open every screen
+        if: always()
         run: python -m tests.ci_screens screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: screenshots-${{ matrix.os }}

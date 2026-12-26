@@ -39,7 +39,11 @@ def main() -> int:
         entry = engine.apply(system, plan, plan.fingerprint)["entries"][0]
         undone = engine.undo(system, engine.history.all()[0]["id"], 0) if engine.can_undo(entry) else entry
         good = entry["status"] == core.COMPLETED or undone["status"] == core.REVERTED
-        good = good and state(system, action) == before
+        after = state(system, action)
+        for key in before:
+            if after.get(key) != before[key]:
+                good = False
+                print(f"      {key}\n        before {before[key]}\n        after  {after.get(key)}")
         failures += not good
         print(f"{'PASS' if good else 'FAIL'}  {action.id}: {undone['status']} {undone.get('detail', '')}")
         for step in undone["steps"]:

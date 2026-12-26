@@ -6,11 +6,13 @@ Many targets were found through FR33THY's Ultimate scripts (MIT, see THIRD_PARTY
 
 from __future__ import annotations
 
+import os
 import re
 
+from .core.lasso import LassoRuleStep
 from .core.model import Action, RegistryStep
-from .core.steps import (BindingStep, DefenderStep, GamingPlanStep, InstallStep, RemoveAppStep, RemoveEdgeStep,
-                         TaskStep)
+from .core.steps import (BindingStep, BootNxStep, DefenderStep, FirewallStep, GamingPlanStep, InstallStep,
+                         RemoveAppStep, RemoveEdgeStep, TaskStep)
 
 HKCU, HKLM = "HKCU", "HKLM"
 EXPLORER = r"Software\Microsoft\Windows\CurrentVersion\Explorer"
@@ -143,6 +145,24 @@ def _runtimes(system):
     return steps
 
 
+def _process_lasso(system):
+    return [InstallStep("BitSum.ProcessLasso", display=r"^Process Lasso")] if system.winget_available() else []
+
+
+def _process_lasso_cs2(system):
+    if not system.lasso_path():
+        return []
+    game, plan = "cs2.exe", "Bitsum Highest Performance"
+    rules = [("DefaultPriorities", game, 2, "high"), ("ThreadPriorityBoosts", game, 1, "1"),
+             ("DefaultIOPriorities", game, 2, "3"), ("DefaultGPUPriorities", game, 2, "2"),
+             ("DefaultMemoryPriorities", game, 2, "5"), ("EfficiencyMode", game, 2, "0"),
+             ("DefaultPowerSchemes", game, 1, plan), ("StartWithPowerPlan", "", 0, plan)]
+    processors = os.cpu_count() or 0
+    if 8 <= processors <= 64:  # with fewer, the game needs every processor; above 64 Windows uses groups
+        rules.append(("DefaultAffinitiesEx", game, 3, f"0,1-{processors - 1}"))
+    return [LassoRuleStep(*rule) for rule in rules]
+
+
 # Preinstalled apps without an entry of their own. A fixed list, because "everything from Microsoft"
 # would also match the Linux subsystem with its files, runtimes, Visual Studio Code or Minecraft.
 MORE_APPS = (
@@ -252,12 +272,6 @@ RECOMMENDED = [
         "Limits Windows diagnostic data to the required level by policy.", "Less data is shared. " + NO_FPS,
         "Windows Settings shows that this is managed by an organization. Insider builds need optional data.",
         "Privacy", reg((HKLM, POLICIES + r"\Windows\DataCollection", "AllowTelemetry", 1, "REG_DWORD", (0,)))),
-    act("security.memory_integrity", "Turn on Memory Integrity",
-        "Turns on hypervisor-protected code integrity (HVCI). This is a security setting.",
-        "Stronger protection against harmful drivers. Some anti-cheat systems require it.",
-        "It can lower game performance. Old drivers may stop working.", "Security",
-        reg((HKLM, CONTROL + r"\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 1)),
-        restart="restart", risk_level="medium", conflicts=("risky.memory_integrity_off",)),
 ]
 
 EXTRA = [
@@ -292,7 +306,20 @@ EXTRA = [
         "Windows starts cs2.exe with high processor priority. No other program is needed.",
         "Can help when background programs load the processor.",
         "May cause stutter on processors with few cores. Do not combine it with a Process Lasso rule.", "Games",
-        reg((HKLM, CS2, "CpuPriorityClass", 3)), risk_level="medium", **OPTIONAL),
+        reg((HKLM, CS2, "CpuPriorityClass", 3)), risk_level="medium",
+        conflicts=("games.process_lasso_cs2",), **OPTIONAL),
+    act("games.process_lasso", "Install Process Lasso",
+        "Installs Bitsum's Process Lasso through winget. It keeps per-game rules for priority, processor cores and "
+        "power plan.",
+        "Keeps game rules in force and holds back busy background programs.",
+        "Another company's program that starts with Windows. You accept its licence terms.", "Games",
+        _process_lasso, **OPTIONAL),
+    act("games.process_lasso_cs2", "Set Process Lasso rules for Counter-Strike 2",
+        "Sets high processor and I/O priority, leaves out processor 0, turns off efficiency mode and uses the Bitsum "
+        "Highest Performance plan. Rules for other programs stay as they are. Process Lasso must be installed.",
+        "Can give steadier frame times when background programs are busy. The effect varies by system.",
+        "Exit Process Lasso from its tray icon first. If you see stutter or crashes, undo this.", "Games",
+        _process_lasso_cs2, conflicts=("games.cs2_priority",), **OPTIONAL),
     act("games.capture", "Turn off Game Bar recording",
         "Turns off background recording and the controller shortcut of Xbox Game Bar.",
         "Less work for the graphics card if recording was on.",
@@ -362,6 +389,12 @@ EXTRA = [
     act("privacy.recall", "Turn off Recall snapshots", "Blocks saving of screen snapshots by policy on Copilot+ PCs.",
         "Less data is stored. " + NO_FPS, "Recall can no longer search earlier activity.", "Privacy",
         reg((HKLM, POLICIES + r"\Windows\WindowsAI", "DisableAIDataAnalysis", 1), build=26100), **OPTIONAL),
+    act("security.memory_integrity", "Turn on Memory Integrity",
+        "Turns on hypervisor-protected code integrity (HVCI). This is a security setting.",
+        "Stronger protection against harmful drivers. Some anti-cheat systems require it.",
+        "It can lower game performance. Old drivers may stop working.", "Security",
+        reg((HKLM, CONTROL + r"\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 1)),
+        restart="restart", risk_level="medium", conflicts=("risky.memory_integrity_off",), **OPTIONAL),
 ]
 
 APPS = {
@@ -446,6 +479,38 @@ RISKY_ACTIONS = [
         WEAKER + "You may miss useful recommendations.", "Security",
         reg((HKLM, POLICIES + r"\Windows Defender Security Center\Notifications", "DisableEnhancedNotifications", 1)),
         **RISKY),
+    act("risky.realtime_off", "Turn off Defender real-time protection",
+        "Defender no longer checks files when they are opened.",
+        "Can shorten loading times when many files are read. Windows may turn it on again by itself.",
+        WEAKER + "Viruses run without being checked. Tamper Protection refuses this change until you turn it off in "
+        "Windows Security yourself.", "Security",
+        lambda system: [DefenderStep("DisableRealtimeMonitoring", 1)], **RISKY),
+    act("risky.firewall_off", "Turn off Windows Firewall",
+        "Turns off the firewall for domain, private and public networks.",
+        "Only useful to find out whether the firewall blocks a game. " + NO_FPS,
+        WEAKER + "Other devices on the network can reach open services. Turn it on again after the test.", "Security",
+        lambda system: [FirewallStep(name) for name in ("Domain", "Private", "Public")], **RISKY),
+    act("risky.updates_manual", "Install Windows updates only by hand",
+        "Turns off automatic updates by policy. You can still check for updates in Windows Settings.",
+        "No update download or restart while you play.",
+        WEAKER + "Security holes stay open until you install updates yourself.", "Security",
+        reg((HKLM, POLICIES + r"\Windows\WindowsUpdate\AU", "NoAutoUpdate", 1)), **RISKY),
+    act("risky.uac_off", "Turn off User Account Control",
+        "Programs get administrator rights without asking.", "No permission prompts. " + NO_FPS,
+        WEAKER + "Malware gets full access at once. Some Store apps may not start.", "Security",
+        reg((HKLM, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA", 0)),
+        restart="restart", **RISKY),
+    act("risky.cpu_mitigations_off", "Turn off Spectre and Meltdown protection",
+        "Turns off Windows' protection against data leaks through the processor.",
+        "Older processors may gain speed. Newer ones gain little or nothing.",
+        WEAKER + "Programs and web pages may read data of other programs.", "Security",
+        reg(*[(HKLM, CONTROL + r"\Session Manager\Memory Management", name, 3)
+              for name in ("FeatureSettingsOverride", "FeatureSettingsOverrideMask")]), restart="restart", **RISKY),
+    act("risky.dep_off", "Turn off Data Execution Prevention",
+        "Changes the Windows boot option nx to AlwaysOff.",
+        "Only useful for very old programs that crash with it. " + NO_FPS,
+        WEAKER + "Many anti-cheat systems refuse to start. With BitLocker, Windows may ask for the recovery key at "
+        "the next start.", "Security", lambda system: [BootNxStep()], restart="restart", **RISKY),
     act("risky.ipv4_only", "Use only IPv4 on all adapters",
         "Turns off IPv6, file and printer sharing, QoS and discovery on every adapter.",
         "No lower ping was shown. It can work around a faulty IPv6 connection.",
@@ -458,11 +523,16 @@ RISKY_ACTIONS = [
         "App data is deleted. You must install each app again from Microsoft Store.", "Apps",
         _all_apps, admin=False, **RISKY),
     act("risky.edge_remove", "Uninstall Microsoft Edge",
-        "Runs Edge's own uninstaller. WebView2 stays, because other apps need it.",
+        "Runs Edge's own uninstaller. WebView2 is a separate choice.",
         "Frees space. " + NO_FPS,
         "Links from Windows may stop working, and Windows Update can bring Edge back. "
         "Outside the European Economic Area Windows usually refuses.", "Apps",
-        lambda system: [RemoveEdgeStep()], **RISKY),
+        lambda system: [RemoveEdgeStep("edge")], **RISKY),
+    act("risky.webview_remove", "Uninstall Microsoft Edge WebView2",
+        "Removes the component that many apps use to show web content.",
+        "Frees space. " + NO_FPS,
+        "Apps such as Teams, Outlook, Widgets and some game launchers may stop opening. To bring it back, install the "
+        "WebView2 Runtime from Microsoft again.", "Apps", lambda system: [RemoveEdgeStep("webview")], **RISKY),
 ]
 
 ACTIONS = [*RECOMMENDED, *EXTRA, *APP_ACTIONS, *RISKY_ACTIONS]

@@ -21,7 +21,7 @@ if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("FEARLESSBOOST_S
 
 # Windows may refuse these. Then the app has to say so and leave the previous state.
 MAY_REFUSE = ("risky.edge_remove", "risky.defender_cloud_off", "risky.defender_pua_off", "risky.defender_tasks_off",
-              "graphics.visual_c")
+              "risky.realtime_off", "risky.webview_remove", "graphics.visual_c", "games.process_lasso")
 
 
 def state(system, action) -> dict:
@@ -64,6 +64,7 @@ def main() -> int:
         for step in undone["steps"]:
             if step.get("detail") or not good and step["status"] != core.REVERTED:
                 print(f"      {step['label']}: {step['status']} {step.get('detail', '')}")
+    print("Process Lasso configuration:", system.lasso_path() or "none")
     system.reg_delete_value("HKCU", startup.RUN, "FearlessBoostTest")
     return 1 if failures else 0
 

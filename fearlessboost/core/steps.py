@@ -121,7 +121,9 @@ class InstallStep(_Switch):
 
 @dataclass(frozen=True)
 class RemoveEdgeStep(_Switch):
-    """Runs Edge's own uninstaller. WebView2 is a separate product and stays."""
+    """Runs the product's own uninstaller."""
+
+    product: str  # "edge" or "webview"
 
     kind, reversible = "edge", False
     field, words = "installed", ("Installed", "Not installed")
@@ -129,16 +131,16 @@ class RemoveEdgeStep(_Switch):
 
     @property
     def target(self) -> dict:
-        return {"app": "Microsoft Edge"}
+        return {"app": self.product}
 
     def read(self, system) -> State:
-        return {"installed": bool(system.edge_installer())}
+        return {"installed": bool(system.edge_installer(self.product))}
 
     def write(self, system, state: State) -> None:
-        system.edge_uninstall()
+        system.edge_uninstall(self.product)
 
     def label(self) -> str:
-        return "Microsoft Edge"
+        return {"edge": "Microsoft Edge", "webview": "Microsoft Edge WebView2 Runtime"}[self.product]
 
 
 @dataclass(frozen=True)
@@ -213,3 +215,46 @@ class DefenderStep(Step):
 
     def show(self, state: State) -> str:
         return str(state["value"])
+
+
+@dataclass(frozen=True)
+class FirewallStep(_Switch):
+    profile: str
+
+    kind = "firewall"
+    desired = {"enabled": False}
+
+    @property
+    def target(self) -> dict:
+        return {"profile": self.profile}
+
+    def read(self, system) -> State:
+        return {"enabled": system.firewall()[self.profile]}
+
+    def write(self, system, state: State) -> None:
+        system.firewall_set(self.profile, bool(state["enabled"]))
+
+    def label(self) -> str:
+        return f"Windows Firewall : {self.profile}"
+
+
+@dataclass(frozen=True)
+class BootNxStep(Step):
+    kind = "boot"
+    desired = {"value": "AlwaysOff"}
+
+    @property
+    def target(self) -> dict:
+        return {"option": "nx"}
+
+    def read(self, system) -> State:
+        return {"value": system.boot_nx()}
+
+    def write(self, system, state: State) -> None:
+        system.boot_nx_set(state["value"])
+
+    def label(self) -> str:
+        return "Boot option : nx"
+
+    def show(self, state: State) -> str:
+        return state["value"] or "not set"

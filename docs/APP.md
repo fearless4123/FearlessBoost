@@ -62,7 +62,7 @@ Every setting has a tier:
 | Optional | Picked one by one or with "Select all". Some cannot be undone and say so |
 | Separate consent | Never part of a set. The engine rejects it together with anything else or without its own consent |
 
-Settings that contradict each other are rejected in one plan. If you ask for a restore point and Windows cannot create one, nothing is changed. Apps, network components and Defender preferences use fixed PowerShell commands; values reach them as environment variables, not as code.
+Settings that contradict each other are rejected in one plan. If you ask for a restore point and Windows cannot create one, nothing is changed. Process Lasso rules change only the `cs2.exe` entries of its configuration file. Apps, network components, the firewall and Defender preferences use fixed PowerShell commands; values reach them as environment variables, not as code.
 
 Cleanup has its own path because deleted files cannot be restored: fixed folders, no links or junctions, and every file is checked again right before it is deleted.
 
@@ -70,7 +70,7 @@ Cleanup has its own path because deleted files cannot be restored: fixed folders
 
 - **Tkinter instead of CustomTkinter and psutil.** The documents mention both for the private prototype. This version uses only the Python standard library, so there is nothing to install or to keep patched.
 - **Performance Lab imports captures.** The documents ask for this screen only once capture is reliable. Until then the app does not measure frames itself and says so.
-- **Separate consent section.** `SECURITY.md` and `TESTING.md` ruled out any change to protections. This version proposes a narrow exception. To reject it, delete `RISKY_ACTIONS` in `reviewed.py`, the `RiskyTab` in `ui/optimize.py` and the two paragraphs.
+- **Separate consent section.** `SECURITY.md` and `TESTING.md` ruled out any change to protections. This version proposes an exception: the user may choose such changes one at a time, with the risk shown. Tamper Protection stays untouched. To reject it, delete `RISKY_ACTIONS` in `reviewed.py`, the `RiskyTab` in `ui/optimize.py` and the two paragraphs.
 - **1% low** is the average of the slowest 1% of frames, converted to FPS.
 
 ## Known limitation

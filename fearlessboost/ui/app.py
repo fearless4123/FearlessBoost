@@ -150,6 +150,9 @@ class App(tk.Tk):
                 message = t("Some items were skipped. Review the details.")
             else:
                 message = t("The change could not be completed. No further action was taken.")
+            reason = next((entry["detail"] for entry in session["entries"] if entry.get("detail")), "")
+            if reason:
+                message += "\n\n" + t(reason)
             restart = {entry["restart"] for entry in session["entries"] if entry["status"] == core.COMPLETED}
             if "restart" in restart:
                 message += "\n\n" + t("Restart Windows to finish.")

@@ -18,9 +18,12 @@ class FakeSystem:
 
         self.packages: dict[str, bool] = {}
         self.nics: dict[str, dict[str, bool]] = {}
-        self.defender = {"MAPSReporting": 2, "SubmitSamplesConsent": 1, "PUAProtection": 1}
+        self.defender = {"MAPSReporting": 2, "SubmitSamplesConsent": 1, "PUAProtection": 1, "DisableRealtimeMonitoring": 0}
         self.scheduled = {"Windows Defender Scheduled Scan": True, "Windows Defender Cleanup": True}
-        self.edge, self.tamper_protection, self.restore_points = True, False, True
+        self.edge_products = {"edge", "webview"}
+        self.walls = {"Domain": True, "Private": True, "Public": True}
+        self.nx, self.lasso = "OptIn", None
+        self.tamper_protection, self.restore_points = False, True
 
     @classmethod
     def with_hardware(cls):
@@ -44,11 +47,14 @@ class FakeSystem:
         system.packages = dict.fromkeys([*reviewed.APPS.values(), "Microsoft.XboxGamingOverlay",
                                          "Microsoft.DesktopAppInstaller", "Microsoft.WindowsStore",
                                          "Microsoft.VisualStudioCode", "Microsoft.ScreenSketch"], True)
+        system.lasso = ("[ProcessDefaults]\r\nDefaultPriorities=other.exe,normal,cs2.exe,normal,*.exe,normal\r\n"
+                        "DefaultAffinitiesEx=other.exe,0,0-3;6\r\n")
         system.nics = {"Ethernet": {"ms_tcpip": True, "ms_tcpip6": True, "ms_server": True}}
         return system
 
     def snapshot(self):
-        return copy.deepcopy((self.registry, self.plans, self.active, self.nics, self.defender, self.scheduled))
+        return copy.deepcopy((self.registry, self.plans, self.active, self.nics, self.defender, self.scheduled,
+                              self.walls, self.nx))
 
     def refresh(self):
         pass
@@ -133,16 +139,44 @@ class FakeSystem:
 
     def winget_install(self, package):
         self._write("winget", package)
+        if package == "BitSum.ProcessLasso":
+            self.put("HKLM", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ProcessLasso", "DisplayName",
+                     "REG_SZ", "Process Lasso")
+            return
         _, _, year, arch = package.split(".")
         self.put("HKLM", rf"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{package}", "DisplayName", "REG_SZ",
                  f"Microsoft Visual C++ {year.rstrip('+')} Redistributable ({arch})")
 
-    def edge_installer(self):
-        return "setup.exe" if self.edge else ""
+    def edge_installer(self, product):
+        return "setup.exe" if product in self.edge_products else ""
 
-    def edge_uninstall(self):
-        self._write("edge")
-        self.edge = False
+    def edge_uninstall(self, product):
+        self._write(product)
+        self.edge_products.remove(product)
+
+    def lasso_path(self):
+        return "prolasso.ini" if self.lasso is not None else ""
+
+    def lasso_config(self):
+        return self.lasso
+
+    def lasso_save(self, text):
+        self._write("lasso")
+        self.lasso = text
+
+    def firewall(self):
+        return dict(self.walls)
+
+    def firewall_set(self, profile, enabled):
+        self._write("firewall", profile)
+        self.walls[profile] = enabled
+
+    def boot_nx(self):
+        return self.nx
+
+    def boot_nx_set(self, mode):
+        self._write("nx", mode)
+        self.nx = mode
 
     def bindings(self):
         return copy.deepcopy(self.nics)

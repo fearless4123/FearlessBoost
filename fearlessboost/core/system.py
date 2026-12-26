@@ -41,7 +41,7 @@ def system32(name: str) -> str:
 
 APP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-]{2,79}")
 WINGET_ID = re.compile(r"[A-Za-z0-9]+(?:\.[A-Za-z0-9+]+)+")
-DEFENDER_SETTINGS = ("MAPSReporting", "SubmitSamplesConsent", "PUAProtection")
+DEFENDER_SETTINGS = ("MAPSReporting", "SubmitSamplesConsent", "PUAProtection", "DisableRealtimeMonitoring")
 
 
 def run_tool(args: list[str], timeout: int = 60, env: dict | None = None, encoding: str = "") -> str:
@@ -242,19 +242,50 @@ class WindowsSystem:
                      "--accept-package-agreements --accept-source-agreements --disable-interactivity; "
                      "exit $LASTEXITCODE", timeout=900, ID=package)
 
-    def edge_installer(self) -> str:
-        """Setup program of the installed Edge, or an empty string."""
-        root = os.path.join(os.environ.get("ProgramFiles(x86)", ""), r"Microsoft\Edge\Application")
-        found = glob.glob(os.path.join(glob.escape(root), "*", "Installer", "setup.exe"))
-        return found[-1] if found and os.path.isfile(os.path.join(root, "msedge.exe")) else ""
+    def edge_installer(self, product: str) -> str:
+        """Setup program of the installed Edge or WebView2, or an empty string."""
+        folder, program = {"edge": ("Edge", "msedge.exe"), "webview": ("EdgeWebView", "msedgewebview2.exe")}[product]
+        root = os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft", folder, "Application")
+        for setup in reversed(glob.glob(os.path.join(glob.escape(root), "*", "Installer", "setup.exe"))):
+            if os.path.isfile(os.path.join(os.path.dirname(os.path.dirname(setup)), program)) \
+                    or os.path.isfile(os.path.join(root, program)):
+                return setup
+        return ""
 
-    def edge_uninstall(self) -> None:
+    def edge_uninstall(self, product: str) -> None:
         self._need_write()
+        extra = ["--msedgewebview"] if product == "webview" else []
         try:
-            run_tool([self.edge_installer(), "--uninstall", "--system-level", "--force-uninstall",
+            run_tool([self.edge_installer(product), "--uninstall", *extra, "--system-level", "--force-uninstall",
                       "--verbose-logging"], timeout=180)
         except SystemCallFailed:
             pass  # Setup also returns a non-zero code on success. The step verifies the result.
+
+    def lasso_path(self) -> str:
+        """Active configuration file of Process Lasso, or an empty string."""
+        for variable, tail in (("ProgramData", r"ProcessLasso\config\prolasso.ini"),
+                               ("APPDATA", r"ProcessLasso\prolasso.ini"),
+                               ("APPDATA", r"ProcessLasso\config\prolasso.ini")):
+            path = os.path.join(os.environ.get(variable, ""), tail)
+            if os.path.isfile(path):
+                return path
+        return ""
+
+    def lasso_config(self) -> str:
+        with open(self.lasso_path(), "rb") as handle:
+            raw = handle.read()
+        return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+
+    def lasso_save(self, text: str) -> None:
+        self._need_write()
+        running = run_tool([system32("tasklist.exe"), "/fi", "imagename eq ProcessLasso.exe", "/fo", "csv", "/nh"])
+        if "processlasso.exe" in running.lower():
+            # The open window would write its own copy over this change.
+            raise SystemCallFailed("Process Lasso is open. Exit it from its tray icon and try again.")
+        path = self.lasso_path()
+        with open(path + ".tmp", "wb") as handle:
+            handle.write(b"\xff\xfe" + text.encode("utf-16-le"))
+        os.replace(path + ".tmp", path)
 
     # -- network, Defender preferences, scheduled tasks ----------------------------
 
@@ -275,8 +306,8 @@ class WindowsSystem:
                      PART=component, NIC=adapter, ON="1" if enabled else "0")
 
     def defender_get(self, name: str) -> int:
-        rows = self._query("Get-MpPreference | Select-Object MAPSReporting, SubmitSamplesConsent, PUAProtection | "
-                           "ConvertTo-Json -Compress")
+        rows = self._query("Get-MpPreference | Select-Object MAPSReporting, SubmitSamplesConsent, PUAProtection, "
+                           "DisableRealtimeMonitoring | ConvertTo-Json -Compress")
         return int(rows[name])
 
     def defender_set(self, name: str, value: int) -> None:
@@ -284,6 +315,30 @@ class WindowsSystem:
             raise ValueError("Unknown Defender preference")
         self._change("$change = @{$env:FB_NAME = [int]$env:FB_VALUE}; Set-MpPreference @change",
                      NAME=name, VALUE=str(int(value)))
+
+    def firewall(self) -> dict[str, bool]:
+        """Firewall profiles as {name: enabled}."""
+        rows = self._query("ConvertTo-Json -Compress @(Get-NetFirewallProfile | Select-Object Name, "
+                           "@{n='On'; e={[string]$_.Enabled -eq 'True'}})")
+        return {row["Name"]: row["On"] for row in rows or []}
+
+    def firewall_set(self, profile: str, enabled: bool) -> None:
+        if profile not in ("Domain", "Private", "Public"):
+            raise ValueError("Unknown firewall profile")
+        self._change("Set-NetFirewallProfile -Name $env:FB_NAME -Enabled $env:FB_ON",
+                     NAME=profile, ON="True" if enabled else "False")
+
+    def boot_nx(self) -> str:
+        """Data Execution Prevention mode of the running boot entry. Needs administrator rights."""
+        found = re.search(r"(?m)^nx\s+(\w+)", run_tool([system32("bcdedit.exe"), "/enum", "{current}"]))
+        return found[1] if found else ""
+
+    def boot_nx_set(self, mode: str) -> None:
+        self._need_write()
+        if mode not in ("OptIn", "OptOut", "AlwaysOn", "AlwaysOff", ""):
+            raise ValueError("Unknown mode")
+        change = ["/set", "{current}", "nx", mode] if mode else ["/deletevalue", "{current}", "nx"]
+        run_tool([system32("bcdedit.exe"), *change])
 
     def tasks(self, folder: str) -> dict[str, bool]:
         """Scheduled tasks of one folder as {name: enabled}."""

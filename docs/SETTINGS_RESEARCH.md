@@ -39,7 +39,6 @@ The level describes how well the *setting* is documented. It does not promise a 
 | `privacy.suggestions` | `ContentDeliveryManager`, Start and Explorer suggestions | C [2][9] | |
 | `privacy.personalisation` | Advertising ID, tailored experiences, feedback prompts | A [3] | |
 | `privacy.diagnostics` | `AllowTelemetry=1` | A [10] | `0` is honoured only on Enterprise and Education, so an existing `0` is kept and not proposed |
-| `security.memory_integrity` | `HypervisorEnforcedCodeIntegrity\Enabled=1` | A [11] | **Security, not speed.** Microsoft lists turning it *off* as a gaming option [1] |
 
 ## Optional
 
@@ -53,6 +52,8 @@ The level describes how well the *setting* is documented. It does not promise a 
 | `games.timer_requests` | `GlobalTimerResolutionRequests=1` | B [7][14] | See [Timer resolution](#timer-resolution-and-islc) |
 | `games.scheduler_reserve` | `SystemResponsiveness=10` | A [15] | Values below 10 are treated as 20, so the popular `0` does nothing |
 | `games.cs2_priority` | `PerfOptions\CpuPriorityClass=3` for cs2.exe | C | See [Process Lasso](#process-lasso-and-counter-strike-2) |
+| `games.process_lasso` | winget `BitSum.ProcessLasso` | A for the program | Another company's program; starts with Windows |
+| `games.process_lasso_cs2` | `cs2.exe` rules in `prolasso.ini` | A for the format, C for the benefit [24] | See [Process Lasso](#process-lasso-and-counter-strike-2). Contradicts `games.cs2_priority` |
 | `games.capture` | Game DVR and controller shortcut | C [2] | Helps only if background recording was on |
 | `games.mouse_throttle` | `RawMouseThrottleEnabled=0` | C [2] | Windows 11. Background windows only |
 | `games.accessibility_keys` | Shortcut bit of Sticky, Toggle and Filter Keys | A [16] | Features stay available |
@@ -65,13 +66,14 @@ The level describes how well the *setting* is documented. It does not promise a 
 | `windows.store_updates` | `WindowsStore\AutoDownload=2` | A | App security fixes wait until you update |
 | `windows.search_web` | `DisableSearchBoxSuggestions=1` | A | |
 | `windows.remote_assistance` | `fAllowToGetHelp=0` | A | |
+| `security.memory_integrity` | `HypervisorEnforcedCodeIntegrity\Enabled=1` | A [11] | **Security, not speed.** Microsoft lists turning it *off* as a gaming option [1] |
 | `privacy.recall` | `WindowsAI\DisableAIDataAnalysis=1` | A [5] | Copilot+ PCs |
 
 `app.*` entries remove one named Store app for the current user. They cannot be undone automatically. Keep Xbox Game Bar on Ryzen X3D processors with two chiplets: AMD's driver uses it to recognise games.
 
 ## Separate consent
 
-These lower protection or remove a lot. They are never part of a set. Each needs its own review, its own consent tick and its own approval.
+These lower protection or remove a lot. The user decides; the app shows the risk and recommends none of them. They are never part of a set. Each needs its own review, its own consent tick and its own approval.
 
 | Action | Effect | Notes |
 |---|---|---|
@@ -86,9 +88,16 @@ These lower protection or remove a lot. They are never part of a set. Each needs
 | `risky.defender_notices_off` | Non-critical notices hidden | |
 | `risky.ipv4_only` | IPv6, file sharing, QoS and discovery unbound | Microsoft advises against it [17] |
 | `risky.all_apps` | Removes a fixed list of preinstalled apps | Cannot be undone |
-| `risky.edge_remove` | Edge's own uninstaller | Windows usually refuses outside the EEA. WebView2 stays |
+| `risky.edge_remove` | Edge's own uninstaller | Windows usually refuses outside the EEA. WebView2 is a separate choice |
+| `risky.webview_remove` | WebView2's own uninstaller | Apps that show web content through it may stop opening. Cannot be undone from History |
+| `risky.realtime_off` | Defender real-time protection off [20] | Windows refuses while Tamper Protection is on, and may turn protection on again by itself |
+| `risky.firewall_off` | Firewall off for all three profiles | No performance benefit. Useful only as a short test |
+| `risky.updates_manual` | `WindowsUpdate\AU\NoAutoUpdate=1` | Manual checks still work. Security fixes wait for the user |
+| `risky.uac_off` | `EnableLUA=0` | No performance benefit. Some Store apps may not start |
+| `risky.cpu_mitigations_off` | `FeatureSettingsOverride=3`, `FeatureSettingsOverrideMask=3` | Spectre and Meltdown protection off. Gain depends on the processor; little or none on current ones |
+| `risky.dep_off` | Boot option `nx AlwaysOff` | No performance benefit. Anti-cheat may refuse to start; BitLocker may ask for the recovery key |
 
-Real-time protection, the firewall, Windows Update, User Account Control and Tamper Protection are not reachable by any action. A test enforces this. If Tamper Protection refuses a Defender change, the app reports the failure and stops.
+Tamper Protection and the security services themselves are not reachable by any action, and the recommended and optional tiers cannot lower any protection. Tests enforce both. If Tamper Protection refuses a Defender change, the app reports the failure and stops. It never works around it; a guide shows where the user can turn it off.
 
 ## Guides
 
@@ -101,10 +110,12 @@ Real-time protection, the firewall, Windows Update, User Account Control and Tam
 
 ### Process Lasso and Counter-Strike 2
 
-- The guide lists the requested values: high CPU priority, thread boosts on, affinity without CPU 0, high I/O priority, normal GPU and memory priority, efficiency mode off, Bitsum Highest Performance.
-- Bitsum's own documentation prefers lowering background programs over raising important ones. I/O priority is only a hint, and anti-cheat can block GPU priority.
-- Press reports quote a Valve engineer who warned that such tools can cause crashes or worse performance in Counter-Strike 2. **The original statement could not be opened, so this is unverified.**
-- No controlled measurement for leaving out CPU 0 was found.
+- `games.process_lasso` installs the program through winget. `games.process_lasso_cs2` writes the rules for `cs2.exe` to its configuration file, in the format that Bitsum documents [24]. Rules for other programs stay byte for byte the same.
+- Values: high CPU priority, thread boosts on, affinity without CPU 0, high I/O priority, normal GPU and memory priority, efficiency mode off, Bitsum Highest Performance for the game and at start.
+- The affinity rule is set only with 8 to 64 logical processors. With fewer, giving one up costs too much.
+- The Process Lasso window must be closed, because it can overwrite the file. The app refuses to write while it is open. Bitsum says that its background service reloads the file by itself.
+- Bitsum's own documentation prefers lowering background programs over raising important ones. I/O priority is only a hint, and anti-cheat can block some values.
+- No controlled measurement for leaving out CPU 0 was found. Press reports quote a Valve engineer who advised against such tools in Counter-Strike 2; the original statement could not be opened, so this is unverified and the app does not repeat it.
 
 ### Delay under load
 
@@ -118,9 +129,6 @@ Queue management in the router (fq_codel, CAKE) is the effective fix for ping th
 | `SystemResponsiveness=0` | Windows treats it as 20 [15] |
 | `Win32PrioritySeparation=0x26` | Same behaviour as the client default |
 | TrustedInstaller takeover and safe-mode scripts that change Defender | Bypasses Tamper Protection. The setting must then stay as it is |
-| Defender real-time protection, firewall, Windows Update or UAC off | Forbidden by `SECURITY.md` |
-| Spectre and Meltdown mitigations, DEP off | Large security loss; little or no gain on current processors |
-| Removing WebView2 | Breaks apps that depend on it |
 | Removing Windows features and capabilities in bulk | Hard to restore |
 | Installing DirectX 9 files through winget | The package reported success on the test machine but installed no files. Replaced by a guide |
 | "Everything from Microsoft" app removal | Would also match the Linux subsystem with its files, runtimes and developer tools. A fixed list is used instead |
@@ -167,5 +175,6 @@ Checked on disposable GitHub Actions machines (Windows Server 2022 and 2025): ev
 21. OpenWrt, [SQM](https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm)
 22. IETF, [RFC 8290, FQ-CoDel](https://www.rfc-editor.org/rfc/rfc8290)
 23. djdallmann, [GamingPCSetup](https://github.com/djdallmann/GamingPCSetup), MIT
+24. Bitsum, [INI configuration file](https://bitsum.com/apps/process-lasso/docs/reference/ini-config/)
 
 Rows without a number rest on general Windows knowledge and were not checked against a source for this document.

@@ -329,8 +329,6 @@ REVIEWED = {
     "App data is deleted. You must install each app again from Microsoft Store.":
         "Uygulama verileri silinir. Her uygulamayı Microsoft Store'dan yeniden yüklemeniz gerekir.",
     "Uninstall Microsoft Edge": "Microsoft Edge'i kaldır",
-    "Runs Edge's own uninstaller. WebView2 stays, because other apps need it.":
-        "Edge'in kendi kaldırıcısını çalıştırır. Başka uygulamalar gerektirdiği için WebView2 kalır.",
     "Frees space. " + _NO_FPS: "Yer açar. " + _NO_FPS_TR,
     "Links from Windows may stop working, and Windows Update can bring Edge back. Outside the European Economic Area "
     "Windows usually refuses.":
@@ -363,9 +361,6 @@ REVIEWED = {
         "ulaşır. Bellek sınırları topluluk değerleridir; geliştiricinin 1024 MB varsayılanı listeyi daha seyrek boşaltır.",
     "Open the ISLC page": "ISLC sayfasını aç",
     "Process Lasso for Counter-Strike 2": "Counter-Strike 2 için Process Lasso",
-    "Process Lasso can keep per-game rules. Start Counter-Strike 2, right-click cs2.exe and set these values.":
-        "Process Lasso oyun başına kural tutabilir. Counter-Strike 2'yi açın, cs2.exe'ye sağ tıklayıp bu değerleri "
-        "ayarlayın.",
     "Options > Power: choose Bitsum Highest Performance as the active power profile.":
         "Options > Power: etkin güç profili olarak Bitsum Highest Performance seçin.",
     "CPU Priority: Always > High.": "CPU Priority: Always > High.",
@@ -377,12 +372,6 @@ REVIEWED = {
     "Efficiency Mode: Always > Off.": "Efficiency Mode: Always > Off.",
     "Performance profile (boost): Always > On.": "Performans profili (boost): Always > On.",
     "Power Profile: Always > Bitsum Highest Performance.": "Power Profile: Always > Bitsum Highest Performance.",
-    "Leaving out CPU 0 has no published measurement and can cost performance on processors with few cores. According "
-    "to press reports a Valve engineer advised against such tools in Counter-Strike 2. If you see crashes or stutter, "
-    "remove the rule first. Anti-cheat may block some values.":
-        "CPU 0'ı dışarıda bırakmanın yayımlanmış bir ölçümü yoktur ve az çekirdekli işlemcilerde performansı "
-        "düşürebilir. Basın haberlerine göre bir Valve mühendisi Counter-Strike 2'de bu tür araçları önermedi. Çökme "
-        "veya takılma görürseniz önce kuralı kaldırın. Hile önleme sistemi bazı değerleri engelleyebilir.",
     "Open the Process Lasso page": "Process Lasso sayfasını aç",
     "Graphics settings in Windows": "Windows grafik ayarları",
     "Windows sets these values together with the graphics driver.":
@@ -432,4 +421,81 @@ REVIEWED = {
     "Windows Settings > Personalisation > Lock screen: choose Picture and a plain black image.":
         "Windows Ayarları > Kişiselleştirme > Kilit ekranı: Resim'i ve düz siyah bir görüntü seçin.",
     "Open lock screen settings": "Kilit ekranı ayarlarını aç",
+
+    # Process Lasso, WebView2 and further protections
+    'Install Process Lasso': "Process Lasso'yu yükle",
+    "Installs Bitsum's Process Lasso through winget. It keeps per-game rules for priority, processor cores and power plan.":
+        "Bitsum'un Process Lasso programını winget ile yükler. Oyun başına öncelik, işlemci çekirdeği ve güç planı kuralları tutar.",
+    'Keeps game rules in force and holds back busy background programs.':
+        'Oyun kurallarını sürekli uygular ve yoğun arka plan programlarını geri planda tutar.',
+    "Another company's program that starts with Windows. You accept its licence terms.":
+        'Windows ile açılan başka bir şirketin programıdır. Lisans koşullarını kabul etmiş olursunuz.',
+    'Set Process Lasso rules for Counter-Strike 2': 'Counter-Strike 2 için Process Lasso kurallarını ayarla',
+    'Sets high processor and I/O priority, leaves out processor 0, turns off efficiency mode and uses the Bitsum Highest Performance plan. Rules for other programs stay as they are. Process Lasso must be installed.':
+        "Yüksek işlemci ve G/Ç önceliği verir, işlemci 0'ı dışarıda bırakır, verimlilik modunu kapatır ve Bitsum Highest Performance planını kullanır. Diğer programların kuralları değişmez. Process Lasso yüklü olmalıdır.",
+    'Can give steadier frame times when background programs are busy. The effect varies by system.':
+        'Arka plan programları yoğunken kare sürelerini düzenleyebilir. Etkisi sisteme göre değişir.',
+    'Exit Process Lasso from its tray icon first. If you see stutter or crashes, undo this.':
+        "Önce Process Lasso'dan görev çubuğu simgesiyle çıkın. Takılma veya çökme görürseniz geri alın.",
+    'Process Lasso is open. Exit it from its tray icon and try again.':
+        'Process Lasso açık. Görev çubuğu simgesinden çıkıp yeniden deneyin.',
+    'Uninstall Microsoft Edge WebView2': "Microsoft Edge WebView2'yi kaldır",
+    'Removes the component that many apps use to show web content.':
+        'Birçok uygulamanın web içeriği göstermek için kullandığı bileşeni kaldırır.',
+    'Apps such as Teams, Outlook, Widgets and some game launchers may stop opening. To bring it back, install the WebView2 Runtime from Microsoft again.':
+        "Teams, Outlook, Pencere öğeleri ve bazı oyun başlatıcıları açılmayabilir. Geri getirmek için WebView2 Runtime'ı Microsoft'tan yeniden yükleyin.",
+    "Runs Edge's own uninstaller. WebView2 is a separate choice.":
+        "Edge'in kendi kaldırıcısını çalıştırır. WebView2 ayrı bir seçimdir.",
+    'Turn off Defender real-time protection': 'Defender gerçek zamanlı korumasını kapat',
+    'Defender no longer checks files when they are opened.': 'Defender açılan dosyaları denetlemez.',
+    'Can shorten loading times when many files are read. Windows may turn it on again by itself.':
+        'Çok dosya okunurken yükleme süresini kısaltabilir. Windows korumayı kendiliğinden yeniden açabilir.',
+    _WEAKER + 'Viruses run without being checked. Tamper Protection refuses this change until you turn it off in Windows Security yourself.':
+        _WEAKER_TR + "Virüsler denetlenmeden çalışır. Kurcalama Koruması'nı Windows Güvenliği'nden kendiniz kapatmadıkça bu değişiklik reddedilir.",
+    'Turn off Windows Firewall': "Windows Güvenlik Duvarı'nı kapat",
+    'Turns off the firewall for domain, private and public networks.':
+        'Etki alanı, özel ve ortak ağlar için güvenlik duvarını kapatır.',
+    'Only useful to find out whether the firewall blocks a game. ' + _NO_FPS:
+        'Yalnızca güvenlik duvarının bir oyunu engelleyip engellemediğini anlamak için yararlıdır. ' + _NO_FPS_TR,
+    _WEAKER + 'Other devices on the network can reach open services. Turn it on again after the test.':
+        _WEAKER_TR + 'Ağdaki diğer aygıtlar açık hizmetlere erişebilir. Denemeden sonra yeniden açın.',
+    'Install Windows updates only by hand': 'Windows güncellemelerini yalnızca elle yükle',
+    'Turns off automatic updates by policy. You can still check for updates in Windows Settings.':
+        "Otomatik güncellemeleri ilkeyle kapatır. Windows Ayarları'ndan güncellemeleri yine denetleyebilirsiniz.",
+    'No update download or restart while you play.': 'Oyun sırasında güncelleme indirilmez ve yeniden başlatma olmaz.',
+    _WEAKER + 'Security holes stay open until you install updates yourself.':
+        _WEAKER_TR + 'Güncellemeleri kendiniz yükleyene kadar güvenlik açıkları açık kalır.',
+    'Turn off User Account Control': "Kullanıcı Hesabı Denetimi'ni kapat",
+    'Programs get administrator rights without asking.': 'Programlar sormadan yönetici izni alır.',
+    'No permission prompts. ' + _NO_FPS: 'İzin penceresi çıkmaz. ' + _NO_FPS_TR,
+    _WEAKER + 'Malware gets full access at once. Some Store apps may not start.':
+        _WEAKER_TR + 'Kötü amaçlı yazılımlar doğrudan tam erişim kazanır. Bazı mağaza uygulamaları açılmayabilir.',
+    'Turn off Spectre and Meltdown protection': 'Spectre ve Meltdown korumasını kapat',
+    "Turns off Windows' protection against data leaks through the processor.":
+        "Windows'un işlemci üzerinden veri sızmasına karşı korumasını kapatır.",
+    'Older processors may gain speed. Newer ones gain little or nothing.':
+        'Eski işlemciler hızlanabilir. Yenilerde kazanç çok azdır veya yoktur.',
+    _WEAKER + 'Programs and web pages may read data of other programs.':
+        _WEAKER_TR + 'Programlar ve web sayfaları başka programların verilerini okuyabilir.',
+    'Turn off Data Execution Prevention': "Veri Yürütme Engellemesi'ni (DEP) kapat",
+    'Changes the Windows boot option nx to AlwaysOff.': "Windows önyükleme seçeneği nx'i AlwaysOff yapar.",
+    'Only useful for very old programs that crash with it. ' + _NO_FPS:
+        'Yalnızca bu koruma yüzünden çöken çok eski programlar için yararlıdır. ' + _NO_FPS_TR,
+    _WEAKER + 'Many anti-cheat systems refuse to start. With BitLocker, Windows may ask for the recovery key at the next start.':
+        _WEAKER_TR + 'Birçok hile önleme sistemi başlamaz. BitLocker açıksa Windows sonraki açılışta kurtarma anahtarı isteyebilir.',
+    'FearlessBoost can install Process Lasso and set these rules: see Games under Reviewed settings. To set them by hand, start the game, right-click cs2.exe and choose:':
+        "FearlessBoost, Process Lasso'yu yükleyip bu kuralları ayarlayabilir: İncelenmiş ayarlar'da Oyunlar bölümüne bakın. Elle ayarlamak için oyunu açın, cs2.exe'ye sağ tıklayın ve seçin:",
+    'Keep all processors for the game if yours has fewer than 8 logical processors.':
+        "Bilgisayarınızda 8'den az mantıksal işlemci varsa hepsini oyuna bırakın.",
+    'Tamper Protection': 'Kurcalama Koruması',
+    'Windows protects Defender settings from other programs. FearlessBoost does not bypass this. Only you can turn it off.':
+        'Windows, Defender ayarlarını diğer programlardan korur. FearlessBoost bunu aşmaz. Yalnızca siz kapatabilirsiniz.',
+    'Open Windows Security > Virus & threat protection > Manage settings.':
+        'Windows Güvenliği > Virüs ve tehdit koruması > Ayarları yönet yolunu açın.',
+    'Turn off Tamper Protection, then make the Defender change under Separate consent.':
+        "Kurcalama Koruması'nı kapatın, sonra Defender değişikliğini Ayrı onay gerekenler bölümünden yapın.",
+    'Turn Tamper Protection on again afterwards.': "Ardından Kurcalama Koruması'nı yeniden açın.",
+    'While it is off, malware can change Defender settings too.':
+        'Kapalıyken kötü amaçlı yazılımlar da Defender ayarlarını değiştirebilir.',
+    'Open Windows Security': "Windows Güvenliği'ni aç",
 }

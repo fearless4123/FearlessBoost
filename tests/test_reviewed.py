@@ -10,6 +10,7 @@ from fearlessboost import guides, reviewed
 from fearlessboost.catalog import HIGH_PERFORMANCE, Catalog
 from fearlessboost.core import engine as core
 from fearlessboost.core.audit import History
+from fearlessboost.core.lasso import get_rule, set_rule
 
 from .fake import FakeSystem
 
@@ -109,14 +110,14 @@ class CatalogueCase(Reviewed):
             for name in action.conflicts:
                 self.assertIn(action.id, self.catalog.get(name).conflicts)
 
-    def test_essential_protection_is_out_of_reach_for_every_action(self):
-        blocked = ("realtime", "real-time", "firewallpolicy", "mpssvc", "windowsupdate", "wuauserv", "enablelua",
-                   "tamperprotection", "windefend", "disableantispyware")
+    def test_tamper_protection_and_security_services_are_out_of_reach_for_every_action(self):
+        blocked = ("tamperprotection", "windefend", "mpssvc", "wuauserv", "disableantispyware", "securityhealthservice")
         for action, step in self.steps("recommended", "optional", "risky"):
             self.assertFalse([b for b in blocked if b in step.key.lower()], action.id)
 
     def test_only_separate_consent_lowers_protection(self):
-        watched = ("defender", "smartscreen", r"\lsa", "mitigationoptions", r"\ci\config")
+        watched = ("defender", "smartscreen", r"\lsa", "mitigationoptions", r"\ci\config", "firewall", "enablelua",
+                   "windowsupdate", "featuresettingsoverride", '"boot"')
         for action, step in self.steps("recommended", "optional"):
             self.assertFalse([w for w in watched if w in step.key.lower().replace("\\\\", "\\")], action.id)
 
@@ -167,6 +168,33 @@ class StepCase(Reviewed):
         for display, expected in samples.items():
             self.assertEqual([f"Microsoft.VCRedist.{expected}"],
                              [package for package, pattern in steps.items() if re.search(pattern, display)])
+
+    def test_process_lasso_rules_leave_other_programs_alone(self):
+        text = self.system.lasso
+        self.assertEqual("0-3;6", get_rule(text, "DefaultAffinitiesEx", "other.exe", 3).split(",")[1])
+        changed = set_rule(text, "defaultpriorities", "cs2.exe", 2, "high")
+        self.assertIn("DefaultPriorities=other.exe,normal,cs2.exe,high,*.exe,normal\r\n", changed)
+        self.assertEqual(text, set_rule(changed, "DefaultPriorities", "cs2.exe", 2, "normal"))
+        added = set_rule(text, "ThreadPriorityBoosts", "cs2.exe", 1, "1")
+        self.assertEqual(text + "ThreadPriorityBoosts=cs2.exe;1\r\n", added)
+        self.assertIn("ThreadPriorityBoosts=\r\n", set_rule(added, "ThreadPriorityBoosts", "cs2.exe", 1, None))
+        escaped = r"DefaultPriorities=a\,b.exe,idle"
+        self.assertEqual("idle", get_rule(escaped, "DefaultPriorities", r"a\,b.exe", 2))
+        with self.assertRaises(ValueError):
+            set_rule("DefaultPriorities=a.exe,idle,b.exe", "DefaultPriorities", "cs2.exe", 2, "high")
+
+    def test_process_lasso_undo_restores_the_previous_rules(self):
+        keys = (("DefaultPriorities", 2), ("DefaultPowerSchemes", 1), ("DefaultAffinitiesEx", 3))
+        before = [get_rule(self.system.lasso, key, "cs2.exe", n) for key, n in keys]
+        session = self.apply("games.process_lasso_cs2")
+        self.assertEqual("high", get_rule(self.system.lasso, "DefaultPriorities", "cs2.exe", 2))
+        self.engine.undo(self.system, session["id"], 0)
+        self.assertEqual(before, [get_rule(self.system.lasso, key, "cs2.exe", n) for key, n in keys])
+
+    def test_unreadable_target_asks_for_permission_instead_of_hiding(self):
+        self.system.admin = False
+        self.system.boot_nx = lambda: 1 / 0
+        self.assertEqual("needs_admin", self.plan("risky.dep_off").items[0].status)
 
     def test_islc_limits(self):
         for installed, limit in ((15.8, 6144), (31.7, 12288), (63.6, 24576)):

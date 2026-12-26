@@ -71,6 +71,8 @@ class Engine:
         try:
             changes = [Change(step, step.read(system)) for step in action.steps(system)]
         except Exception as error:  # noqa: BLE001 - one unreadable target must not hide the rest
+            if action.requires_admin and not admin:
+                return PlanItem(action, NEEDS_ADMIN, reason=str(error))
             return PlanItem(action, UNAVAILABLE, reason=str(error))
         if not changes:
             return PlanItem(action, UNAVAILABLE)

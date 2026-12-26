@@ -172,7 +172,7 @@ class GuidesTab(tk.Frame):
     @staticmethod
     def open(link):
         # Fixed addresses from guides.py only.
-        if link.startswith("ms-settings:"):
+        if link.startswith(("ms-settings:", "windowsdefender:")):
             os.startfile(link)
         else:
             webbrowser.open(link)

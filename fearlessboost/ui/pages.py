@@ -405,6 +405,8 @@ class Activity(Page):
             return t("Installed") if state["installed"] else t("Not installed")
         if "enabled" in state:
             return t("Enabled") if state["enabled"] else t("Disabled")
+        if "rule" in state:
+            return state["rule"] or t("not set")
         value = state.get("name", state.get("value", state))
         return '""' if value == "" else str(value)
 

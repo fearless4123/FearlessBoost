@@ -26,6 +26,7 @@ DATA = [
     "Installed", "Not installed", "Reviewed settings", "Guides", "Separate consent", "Select recommended",
     "Select all", "Clear", "Two of the selected settings contradict each other.",
     "This change needs its own consent.", "No restore point could be created, so nothing was changed.",
+    "Process Lasso is open. Exit it from its tray icon and try again.",
     "No frame time column was found. Use a PresentMon CSV capture.",
     "The capture is too short. At least 100 frames are needed.",
 ]

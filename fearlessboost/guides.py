@@ -38,7 +38,8 @@ def build(memory_bytes: int) -> list[Guide]:
               "The memory limits are community values; the author's default of 1024 MB empties the list less often.",
               "Open the ISLC page", "https://www.wagnardsoft.com/", {"limit": str(standby_limit_mb(memory_bytes))}),
         Guide("Process Lasso for Counter-Strike 2",
-              "Process Lasso can keep per-game rules. Start Counter-Strike 2, right-click cs2.exe and set these values.",
+              "FearlessBoost can install Process Lasso and set these rules: see Games under Reviewed settings. "
+              "To set them by hand, start the game, right-click cs2.exe and choose:",
               ("Options > Power: choose Bitsum Highest Performance as the active power profile.",
                "CPU Priority: Always > High.",
                "Windows Dynamic Thread Priority Boosts: on.",
@@ -49,10 +50,16 @@ def build(memory_bytes: int) -> list[Guide]:
                "Efficiency Mode: Always > Off.",
                "Performance profile (boost): Always > On.",
                "Power Profile: Always > Bitsum Highest Performance."),
-              "Leaving out CPU 0 has no published measurement and can cost performance on processors with few cores. "
-              "According to press reports a Valve engineer advised against such tools in Counter-Strike 2. If you see "
-              "crashes or stutter, remove the rule first. Anti-cheat may block some values.",
+              "Keep all processors for the game if yours has fewer than 8 logical processors.",
               "Open the Process Lasso page", "https://bitsum.com/"),
+        Guide("Tamper Protection",
+              "Windows protects Defender settings from other programs. FearlessBoost does not bypass this. Only you "
+              "can turn it off.",
+              ("Open Windows Security > Virus & threat protection > Manage settings.",
+               "Turn off Tamper Protection, then make the Defender change under Separate consent.",
+               "Turn Tamper Protection on again afterwards."),
+              "While it is off, malware can change Defender settings too.",
+              "Open Windows Security", "windowsdefender://threatsettings"),
         Guide("Graphics settings in Windows",
               "Windows sets these values together with the graphics driver.",
               ("Turn on 'Optimizations for windowed games' for DirectX 10 and 11 games.",

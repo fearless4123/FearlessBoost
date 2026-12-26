@@ -138,7 +138,9 @@ Queue management in the router (fq_codel, CAKE) is the effective fix for ping th
 
 The scripts in FR33THY's Ultimate repository were read at commit `a0a33a57`, not run. Their targets were compared with Microsoft documentation and with the projects below. Scripts were not copied; the app sets the documented values itself and records the previous ones. Projects under GPL or AGPL were used for reading only.
 
-Checked on disposable GitHub Actions machines (Windows Server 2022 and 2025): every applicable action is applied, verified and undone. **Not checked:** physical Windows 10 and 11 PCs, laptops, AMD and Intel graphics, and any effect on frame rate or ping.
+Checked on disposable GitHub Actions machines (Windows Server 2022 and 2025): every applicable action is applied, verified and undone. Actions whose hardware, app or default value was missing there ran only against the simulated Windows: `graphics.msi_mode`, `graphics.nvidia_p0`, `power.devices`, `privacy.diagnostics`, `games.timer_requests`, `risky.defender_cloud_off`, `risky.defender_pua_off`, `risky.all_apps` and most `app.*` entries. The restore point option was not exercised on real Windows either.
+
+**Not checked:** physical Windows 10 and 11 PCs, laptops, AMD and Intel graphics, and any effect on frame rate or ping.
 
 ## Sources
 

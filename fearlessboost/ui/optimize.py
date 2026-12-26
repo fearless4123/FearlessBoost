@@ -155,7 +155,7 @@ class GuidesTab(tk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, bg=BG, padx=16, pady=14)
         text(self, t("Steps for other programs and for settings that Windows does not let an app change safely. "
-                     "FearlessBoost does not install or control these programs."), color=SOFT, wrap=True, pady=(0, 12))
+                     "You carry them out yourself."), color=SOFT, wrap=True, pady=(0, 12))
         scroll = theme.Scroll(self)
         scroll.pack(fill="both", expand=True)
         for guide in guides.build(monitor.memory()[1]):

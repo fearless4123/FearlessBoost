@@ -336,10 +336,10 @@ REVIEWED = {
         "dışında Windows genellikle izin vermez.",
 
     # Guides
-    "Steps for other programs and for settings that Windows does not let an app change safely. FearlessBoost does not "
-    "install or control these programs.":
-        "Başka programlar ve bir uygulamanın güvenle değiştiremeyeceği Windows ayarları için adımlar. FearlessBoost bu "
-        "programları kurmaz ve yönetmez.",
+    "Steps for other programs and for settings that Windows does not let an app change safely. You carry them "
+    "out yourself.":
+        "Başka programlar ve bir uygulamanın güvenle değiştiremeyeceği Windows ayarları için adımlar. Bunları siz "
+        "uygularsınız.",
     "ISLC (Intelligent Standby List Cleaner)": "ISLC (bekleme listesi temizleyici)",
     "Empties the standby memory list when free memory runs low. Useful only if games stutter while memory is almost "
     "full.":

@@ -342,10 +342,8 @@ EXTRA = [
         "Turns on dark mode and sets a near-black accent colour.", NO_FPS, COMFORT, "Appearance",
         reg(*[(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", name, value) for name, value in (
             ("AppsUseLightTheme", 0), ("SystemUsesLightTheme", 0), ("ColorPrevalence", 1))],
-            (HKCU, EXPLORER + r"\Accent", "StartColorMenu", 0), (HKCU, EXPLORER + r"\Accent", "AccentColorMenu", 0),
-            (HKCU, r"Software\Microsoft\Windows\DWM", "AccentColor", 0xff191919),
-            (HKCU, r"Software\Microsoft\Windows\DWM", "ColorizationColor", 0xc4191919),
-            (HKCU, r"Software\Microsoft\Windows\DWM", "ColorizationAfterglow", 0xc4191919)), admin=False,
+            (HKCU, EXPLORER + r"\Accent", "StartColorMenu", 0), (HKCU, EXPLORER + r"\Accent", "AccentColorMenu", 0)),
+        admin=False,  # Windows derives the window colours from these and rewrites them itself
         restart="sign-in", **OPTIONAL),
     act("windows.background_black", "Use a plain black desktop background",
         "Removes the wallpaper and sets the background colour to black.", NO_FPS, COMFORT, "Appearance",

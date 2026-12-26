@@ -59,7 +59,7 @@ The level describes how well the *setting* is documented. It does not promise a 
 | `games.accessibility_keys` | Shortcut bit of Sticky, Toggle and Filter Keys | A [16] | Features stay available |
 | `network.prefer_ipv4` | `DisabledComponents=0x20` | A [17] | Microsoft's alternative to turning IPv6 off |
 | `network.tcp_acknowledge` | `TcpAckFrequency=1`, `TCPNoDelay=1` | C | TCP only. Most shooters use UDP |
-| `windows.theme_black` | Theme, accent and DWM colours | C [2] | Comfort only |
+| `windows.theme_black` | Theme and accent values | C [2] | Comfort only |
 | `windows.background_black` | Empty wallpaper, black background | C [2] | Comfort only |
 | `windows.sign_in_plain` | Two documented logon policies | A | Comfort only |
 | `windows.file_extensions` | `HideFileExt=0` | C | Safety benefit |

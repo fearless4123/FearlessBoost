@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 
 from .model import State, Step
@@ -117,6 +118,11 @@ class InstallStep(_Switch):
 
     def write(self, system, state: State) -> None:
         system.winget_install(self.package)
+        # Some setup programs return before their files are in place.
+        for _ in range(60):
+            if self.read(system)["installed"]:
+                break
+            time.sleep(2)
 
     def label(self) -> str:
         return self.package

@@ -64,6 +64,7 @@ def main() -> int:
         for step in undone["steps"]:
             if step.get("detail") or not good and step["status"] != core.REVERTED:
                 print(f"      {step['label']}: {step['status']} {step.get('detail', '')}")
+    print("DirectX files:", sorted(f.name for f in Path(r"C:\Windows\SysWOW64").glob("d3dx9*")))
     system.reg_delete_value("HKCU", startup.RUN, "FearlessBoostTest")
     return 1 if failures else 0
 

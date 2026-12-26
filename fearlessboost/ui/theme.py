@@ -34,7 +34,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Current.Nav.TButton", background=ACTIVE, foreground="#eff7fa", font=BOLD)
     style.map("Current.Nav.TButton", background=[("active", ACTIVE)])
     style.configure("TCheckbutton", background=CARD, foreground=TEXT, indicatorbackground=FIELD,
-                    indicatorforeground=ACCENT, indicatorsize=16)
+                    indicatorforeground=ACCENT, indicatorsize=16, indicatormargin=(0, 0, 8, 0))
     style.map("TCheckbutton", background=[("active", CARD)], foreground=[("disabled", MUTED)],
               indicatorbackground=[("disabled", BG)])
     style.configure("TEntry", fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, padding=6)
@@ -51,10 +51,13 @@ def apply(root: tk.Tk) -> None:
                     relief="flat")
     style.map("Treeview.Heading", background=[("active", ACTIVE)])
     style.configure("Vertical.TScrollbar", background=LINE, arrowcolor=SOFT, bordercolor=BG)
+    style.map("Vertical.TScrollbar", background=[("disabled", BG), ("active", "#3a4b59")],
+              arrowcolor=[("disabled", BG)])
     style.configure("TNotebook", background=BG, borderwidth=0, tabmargins=0)
     style.configure("TNotebook.Tab", background=BG, foreground=SOFT, padding=(16, 8), borderwidth=0)
-    style.map("TNotebook.Tab", background=[("selected", ACTIVE)], foreground=[("selected", TEXT)])
-    style.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor=FIELD)
+    style.map("TNotebook.Tab", background=[("selected", ACTIVE)], foreground=[("selected", TEXT)],
+              padding=[("selected", (16, 8))], expand=[("selected", (0, 0, 0, 0))],
+              lightcolor=[("selected", ACCENT)])
 
 
 def text(parent, value="", font=BODY, color=TEXT, wrap=0, **pack) -> tk.Label:
@@ -111,10 +114,17 @@ class Scroll(tk.Frame):
         bar = ttk.Scrollbar(self, command=self.canvas.yview)
         self.body = tk.Frame(self.canvas, bg=parent["bg"])
         window = self.canvas.create_window(0, 0, window=self.body, anchor="nw")
-        self.canvas.configure(yscrollcommand=bar.set)
+
+        def moved(first, last):
+            bar.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                bar.pack_forget()
+            elif not bar.winfo_ismapped():
+                bar.pack(side="right", fill="y", before=self.canvas)
+
+        self.canvas.configure(yscrollcommand=moved)
         self.body.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(window, width=e.width))
-        bar.pack(side="right", fill="y")
         self.canvas.pack(side="left", fill="both", expand=True, padx=(0, 8))
         self.canvas.bind("<Enter>", lambda e: self.canvas.bind_all("<MouseWheel>", self._wheel))
         self.canvas.bind("<Leave>", lambda e: self.canvas.unbind_all("<MouseWheel>"))

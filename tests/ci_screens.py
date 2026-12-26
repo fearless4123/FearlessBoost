@@ -29,7 +29,7 @@ def main() -> int:
     app = App(folder=Path(tempfile.mkdtemp()))
     app.report_callback_exception = lambda *problem: errors.append(problem)
     app.error = lambda error: errors.append(error)
-    app.geometry(f"{app.winfo_screenwidth()}x{app.winfo_screenheight() - 40}+0+0")
+    app.geometry(f"{app.winfo_screenwidth()}x{app.winfo_screenheight() - 82}+0+0")
 
     def wait(seconds):
         end = time.time() + seconds

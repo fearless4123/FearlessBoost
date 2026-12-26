@@ -6,6 +6,7 @@ Not collected by unittest. Refuses to run unless the workflow explicitly allows 
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from fearlessboost import startup
@@ -19,7 +20,7 @@ if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("FEARLESSBOOST_S
 
 
 def state(system, action) -> dict:
-    return {step.key: step.read(system) for step in action.steps(system)}
+    return {step.key: (step, step.read(system)) for step in action.steps(system)}
 
 
 def main() -> int:
@@ -39,11 +40,12 @@ def main() -> int:
         entry = engine.apply(system, plan, plan.fingerprint)["entries"][0]
         undone = engine.undo(system, engine.history.all()[0]["id"], 0) if engine.can_undo(entry) else entry
         good = entry["status"] == core.COMPLETED or undone["status"] == core.REVERTED
+        time.sleep(1)  # give Windows a moment to write a value back, as it did for startup flags
         after = state(system, action)
-        for key in before:
-            if after.get(key) != before[key]:
+        for key, (step, value) in before.items():
+            if key not in after or not step.same(after[key][1], value):
                 good = False
-                print(f"      {key}\n        before {before[key]}\n        after  {after.get(key)}")
+                print(f"      {key}\n        before {value}\n        after  {after.get(key, ('', 'gone'))[1]}")
         failures += not good
         print(f"{'PASS' if good else 'FAIL'}  {action.id}: {undone['status']} {undone.get('detail', '')}")
         for step in undone["steps"]:

@@ -31,7 +31,7 @@ class Tab(tk.Frame):
     note = ""
 
     def __init__(self, parent, app):
-        super().__init__(parent, bg=BG, pady=14)
+        super().__init__(parent, bg=BG, padx=16, pady=14)
         self.app = app
         text(self, t(self.note), color=SOFT, wrap=True, pady=(0, 10))
         self.build()

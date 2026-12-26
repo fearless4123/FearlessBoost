@@ -102,13 +102,22 @@ def action(params: dict) -> Action | None:
 
 
 class _ApprovalStep(RegistryStep):
-    """The flag carries a timestamp after the first byte, so only that byte is compared."""
+    """Compares only whether the entry is enabled: the rest of the flag is a timestamp.
 
-    def satisfied(self, state):
-        enabled = not state["exists"] or not int(str(state["value"])[:2] or "0", 16) & 1
-        return enabled == (self.value[:2] == "02")
+    Undoing "no flag" writes an explicit "enabled" flag, as Task Manager does. Deleting it is
+    not reliable, because some Windows versions write the deleted flag back.
+    """
+
+    @staticmethod
+    def enabled(state) -> bool:
+        return not state["exists"] or not int(str(state["value"])[:2] or "0", 16) & 1
+
+    def same(self, left, right):
+        return self.enabled(left) == self.enabled(right)
+
+    def write(self, system, state):
+        super().write(system, state if state["exists"] else
+                      {"exists": True, "type": "REG_BINARY", "value": "02" + "00" * 11})
 
     def show(self, state):
-        if not state["exists"]:
-            return "Enabled"
-        return "Disabled" if int(str(state["value"])[:2] or "0", 16) & 1 else "Enabled"
+        return "Enabled" if self.enabled(state) else "Disabled"

@@ -6,7 +6,6 @@ Many targets were found through FR33THY's Ultimate scripts (MIT, see THIRD_PARTY
 
 from __future__ import annotations
 
-import os
 import re
 
 from .core.model import Action, RegistryStep
@@ -144,11 +143,6 @@ def _runtimes(system):
     return steps
 
 
-def _directx(system):
-    file = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "SysWOW64", "d3dx9_43.dll")
-    return [InstallStep("Microsoft.DirectX", file=file)] if system.winget_available() else []
-
-
 # Preinstalled apps without an entry of their own. A fixed list, because "everything from Microsoft"
 # would also match the Linux subsystem with its files, runtimes, Visual Studio Code or Minecraft.
 MORE_APPS = (
@@ -282,10 +276,6 @@ EXTRA = [
         "Older games start without missing DLL errors. " + NO_FPS,
         "Downloads files and accepts the Microsoft licence terms. The oldest versions no longer get updates.",
         "Graphics", _runtimes, **OPTIONAL),
-    act("graphics.directx", "Install the legacy DirectX runtime",
-        "Adds the DirectX 9 to 11 helper files that older games need, through winget.",
-        "Older games start without missing DLL errors. " + NO_FPS,
-        "Downloads files and accepts the Microsoft licence terms.", "Graphics", _directx, **OPTIONAL),
     act("games.timer_requests", "Let timer requests apply system-wide",
         "Restores the older behaviour in which one program's timer resolution applies to all. Tools such as ISLC "
         "need this on Windows 11 to affect a game.",

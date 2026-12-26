@@ -203,11 +203,6 @@ REVIEWED = {
         "Eski oyunlar eksik DLL hatası vermeden açılır. " + _NO_FPS_TR,
     "Downloads files and accepts the Microsoft licence terms. The oldest versions no longer get updates.":
         "Dosya indirir ve Microsoft lisans koşullarını kabul eder. En eski sürümler artık güncellenmiyor.",
-    "Install the legacy DirectX runtime": "Eski DirectX çalışma kitaplığını yükle",
-    "Adds the DirectX 9 to 11 helper files that older games need, through winget.":
-        "Eski oyunların gerektirdiği DirectX 9-11 yardımcı dosyalarını winget ile ekler.",
-    "Downloads files and accepts the Microsoft licence terms.":
-        "Dosya indirir ve Microsoft lisans koşullarını kabul eder.",
 
     # Games
     "Let timer requests apply system-wide": "Zamanlayıcı isteklerini sistem geneline uygula",
@@ -399,6 +394,14 @@ REVIEWED = {
     "Turn on variable refresh rate if your monitor supports it.":
         "Monitörünüz destekliyorsa değişken yenileme hızını açın.",
     "Open graphics settings": "Grafik ayarlarını aç",
+    "DirectX 9 files for older games": "Eski oyunlar için DirectX 9 dosyaları",
+    "Needed only if an older game reports a missing d3dx9 or xinput file.":
+        "Yalnızca eski bir oyun d3dx9 veya xinput dosyasının eksik olduğunu bildirirse gerekir.",
+    "Download the DirectX End-User Runtime Web Installer from Microsoft.":
+        "Microsoft'tan DirectX End-User Runtime Web Installer'ı indirin.",
+    "Clear the Bing Bar option if it is offered, then finish the setup.":
+        "Bing Bar seçeneği çıkarsa işaretini kaldırın ve kurulumu tamamlayın.",
+    "Open the Microsoft download page": "Microsoft indirme sayfasını aç",
     "Monitor refresh rate": "Monitör yenileme hızı",
     "Windows sometimes keeps a new monitor at 60 Hz.": "Windows bazen yeni bir monitörü 60 Hz'de bırakır.",
     "Open advanced display settings.": "Gelişmiş ekran ayarlarını açın.",

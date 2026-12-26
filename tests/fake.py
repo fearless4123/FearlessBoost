@@ -20,7 +20,6 @@ class FakeSystem:
         self.nics: dict[str, dict[str, bool]] = {}
         self.defender = {"MAPSReporting": 2, "SubmitSamplesConsent": 1, "PUAProtection": 1}
         self.scheduled = {"Windows Defender Scheduled Scan": True, "Windows Defender Cleanup": True}
-        self.files: set[str] = set()
         self.edge, self.tamper_protection, self.restore_points = True, False, True
 
     @classmethod
@@ -134,15 +133,9 @@ class FakeSystem:
 
     def winget_install(self, package):
         self._write("winget", package)
-        if package == "Microsoft.DirectX":
-            self.files.add("d3dx9_43.dll")
-            return
         _, _, year, arch = package.split(".")
         self.put("HKLM", rf"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{package}", "DisplayName", "REG_SZ",
                  f"Microsoft Visual C++ {year.rstrip('+')} Redistributable ({arch})")
-
-    def file_exists(self, path):
-        return path.rsplit("\\", 1)[-1].rsplit("/", 1)[-1] in self.files
 
     def edge_installer(self):
         return "setup.exe" if self.edge else ""

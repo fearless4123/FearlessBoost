@@ -50,7 +50,6 @@ The level describes how well the *setting* is documented. It does not promise a 
 | `graphics.msi_mode` | `MSISupported=1` for display adapters | A for the value, C for the benefit [12] | Microsoft leaves this choice to the driver package |
 | `graphics.nvidia_p0` | `DisableDynamicPstate=1` | C [2] | No NVIDIA documentation and no controlled FPS test found |
 | `graphics.visual_c` | Visual C++ 2005 to 2022 | A [13] | Compatibility only. Installed through winget, which checks file hashes |
-| `graphics.directx` | Legacy DirectX files | A | Compatibility only |
 | `games.timer_requests` | `GlobalTimerResolutionRequests=1` | B [7][14] | See [Timer resolution](#timer-resolution-and-islc) |
 | `games.scheduler_reserve` | `SystemResponsiveness=10` | A [15] | Values below 10 are treated as 20, so the popular `0` does nothing |
 | `games.cs2_priority` | `PerfOptions\CpuPriorityClass=3` for cs2.exe | C | See [Process Lasso](#process-lasso-and-counter-strike-2) |
@@ -123,6 +122,7 @@ Queue management in the router (fq_codel, CAKE) is the effective fix for ping th
 | Spectre and Meltdown mitigations, DEP off | Large security loss; little or no gain on current processors |
 | Removing WebView2 | Breaks apps that depend on it |
 | Removing Windows features and capabilities in bulk | Hard to restore |
+| Installing DirectX 9 files through winget | The package reported success on the test machine but installed no files. Replaced by a guide |
 | "Everything from Microsoft" app removal | Would also match the Linux subsystem with its files, runtimes and developer tools. A fixed list is used instead |
 | Forced NVMe driver | Unsupported, and reported to break DirectStorage |
 | Write-cache buffer flushing off | Data loss on power failure |

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import time
 from dataclasses import dataclass
 
 from .model import State, Step
@@ -98,8 +97,7 @@ class InstallStep(_Switch):
     """Install one fixed package from the winget source, which checks publisher hashes."""
 
     package: str
-    display: str = ""  # pattern of the name under "Installed apps"
-    file: str = ""  # or a file whose presence proves the installation
+    display: str  # pattern of the name under "Installed apps"
 
     kind, reversible = "package", False
     field, words = "installed", ("Installed", "Not installed")
@@ -110,19 +108,12 @@ class InstallStep(_Switch):
         return {"package": self.package}
 
     def read(self, system) -> State:
-        if self.file:
-            return {"installed": system.file_exists(self.file)}
         names = (system.reg_get("HKLM", f"{root}\\{key}", "DisplayName")
                  for root in UNINSTALL for key in system.reg_subkeys("HKLM", root))
         return {"installed": any(re.search(self.display, str(found[1])) for found in names if found)}
 
     def write(self, system, state: State) -> None:
         system.winget_install(self.package)
-        # Some setup programs return before their files are in place.
-        for _ in range(60):
-            if self.read(system)["installed"]:
-                break
-            time.sleep(2)
 
     def label(self) -> str:
         return self.package

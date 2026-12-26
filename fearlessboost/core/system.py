@@ -256,9 +256,6 @@ class WindowsSystem:
         except SystemCallFailed:
             pass  # Setup also returns a non-zero code on success. The step verifies the result.
 
-    def file_exists(self, path: str) -> bool:
-        return os.path.isfile(path)
-
     # -- network, Defender preferences, scheduled tasks ----------------------------
 
     def bindings(self) -> dict[str, dict[str, bool]]:
